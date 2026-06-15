@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบบริหารคดี — สำนักงานทนายความนิติวัฒน์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b2a4a; --ink2:#27375a; --ink3:#34466e;
+  --brass:#b08537; --brass2:#caa25a; --brass-bg:#f6efe0;
+  --canvas:#eceef2; --surface:#ffffff; --surface2:#f7f8fb;
+  --line:#e2e5ec; --line2:#d4d9e3;
+  --text:#1b2540; --muted:#6b7385; --muted2:#929aab;
+  --s-collect:#b9791a; --s-collect-bg:#fbf0db;
+  --s-enforce:#c2410c; --s-enforce-bg:#fbe7dc;
+  --s-litig:#6d28d9; --s-litig-bg:#efe8fc;
+  --s-closed:#15803d; --s-closed-bg:#e3f3e8;
+  --danger:#b3261e; --danger-bg:#fbe4e2;
+  --radius:10px; --shadow:0 1px 2px rgba(27,42,74,.06),0 4px 16px rgba(27,42,74,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Sarabun',sans-serif;background:var(--canvas);color:var(--text);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:14px}
+.tnum{font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+
+/* ---------- LOGIN ---------- */
+#login{position:fixed;inset:0;background:linear-gradient(150deg,#16223c 0%,#1b2a4a 50%,#22335a 100%);display:flex;align-items:center;justify-content:center;z-index:100;padding:24px}
+.login-card{width:100%;max-width:430px;background:var(--surface);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+.login-head{padding:34px 34px 26px;text-align:center;border-bottom:1px solid var(--line)}
+.seal{width:60px;height:60px;border-radius:50%;background:var(--ink);color:var(--brass2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;margin:0 auto 14px;border:2px solid var(--brass);letter-spacing:-1px}
+.login-head h1{font-size:20px;color:var(--ink);font-weight:800}
+.login-head p{color:var(--muted);font-size:13px;margin-top:4px;letter-spacing:.5px}
+.login-body{padding:24px 34px 32px}
+.login-body .lbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.user-pick{display:flex;flex-direction:column;gap:9px}
+.user-opt{display:flex;align-items:center;gap:13px;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;text-align:left;transition:.15s;background:var(--surface)}
+.user-opt:hover{border-color:var(--brass2);background:var(--brass-bg)}
+.user-opt .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0}
+.user-opt .nm{font-weight:600;font-size:14.5px}
+.user-opt .rl{font-size:12.5px;color:var(--muted)}
+.login-foot{padding:0 34px 26px;font-size:11.5px;color:var(--muted2);text-align:center;line-height:1.6}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none;min-height:100vh}
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#cdd4e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side-brand{padding:20px 18px 16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.08)}
+.side-brand .seal{width:38px;height:38px;font-size:16px;margin:0;border-width:1.5px}
+.side-brand .tt{line-height:1.15}
+.side-brand .tt b{color:#fff;font-size:14.5px;font-weight:700;display:block}
+.side-brand .tt span{color:var(--brass2);font-size:11px;letter-spacing:.5px}
+.nav{padding:12px 10px;flex:1;overflow-y:auto}
+.nav-sec{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:#6f7d99;padding:14px 10px 7px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;padding:9px 11px;border-radius:8px;color:#cdd4e2;font-size:14px;text-align:left;transition:.12s;position:relative}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:var(--brass);color:#fff;font-weight:600}
+.nav-item .ic{width:18px;text-align:center;font-size:15px;opacity:.9}
+.nav-item .badge{margin-left:auto;background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px}
+.nav-item.active .badge{background:rgba(0,0,0,.18)}
+.side-user{padding:13px 14px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.side-user .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+.side-user .info{line-height:1.2;flex:1;min-width:0}
+.side-user .info b{color:#fff;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-user .info span{color:#8b97b3;font-size:11.5px}
+.side-user .out{color:#8b97b3;font-size:17px;padding:4px}
+.side-user .out:hover{color:#fff}
+
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:0 26px;height:60px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20}
+.crumb{font-size:18px;font-weight:700;color:var(--ink)}
+.crumb small{font-size:13px;color:var(--muted);font-weight:400;margin-left:9px}
+.topsearch{margin-left:auto;position:relative}
+.topsearch input{width:280px;padding:8px 12px 8px 34px;border:1px solid var(--line2);border-radius:9px;background:var(--surface2)}
+.topsearch input:focus{outline:none;border-color:var(--brass2);background:#fff}
+.topsearch .si{position:absolute;left:11px;top:8px;color:var(--muted2)}
+.content{padding:24px 26px 60px;overflow-y:auto}
+
+/* ---------- COMPONENTS ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow)}
+.kpi .lab{font-size:12.5px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
+.kpi .lab .dot{width:8px;height:8px;border-radius:50%}
+.kpi .val{font-size:25px;font-weight:800;color:var(--ink);margin-top:6px;letter-spacing:-.5px}
+.kpi .val small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .sub{font-size:12px;color:var(--muted2);margin-top:3px}
+
+.grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.card-h h3{font-size:15.5px;font-weight:700;color:var(--ink)}
+.card-h .r{margin-left:auto;font-size:13px;color:var(--muted)}
+.card-b{padding:6px 0}
+
+/* pipeline funnel */
+.funnel{display:flex;gap:0;padding:18px}
+.fn{flex:1;text-align:center;position:relative;padding:0 4px}
+.fn .bar{height:8px;border-radius:5px;margin-bottom:10px;opacity:.9}
+.fn .n{font-size:22px;font-weight:800;color:var(--ink)}
+.fn .l{font-size:12px;color:var(--muted);margin-top:1px}
+.fn .amt{font-size:11.5px;color:var(--muted2);margin-top:2px}
+.fn:not(:last-child):after{content:'→';position:absolute;right:-7px;top:30px;color:var(--line2);font-size:15px}
+
+/* table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface2)}
+thead th.num,tbody td.num{text-align:right}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:.1s}
+tbody tr.clk{cursor:pointer}
+tbody tr.clk:hover{background:var(--brass-bg)}
+tbody tr:last-child td{border-bottom:none}
+.cust{display:flex;align-items:center;gap:11px}
+.cust .av{width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+.cust .nm{font-weight:600;font-size:14px}
+.cust .sub{font-size:12px;color:var(--muted)}
+
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.tag .d{width:7px;height:7px;border-radius:50%}
+.t-collect{background:var(--s-collect-bg);color:var(--s-collect)}
+.t-enforce{background:var(--s-enforce-bg);color:var(--s-enforce)}
+.t-litig{background:var(--s-litig-bg);color:var(--s-litig)}
+.t-closed{background:var(--s-closed-bg);color:var(--s-closed)}
+.t-grey{background:#eef0f4;color:var(--muted)}
+.t-danger{background:var(--danger-bg);color:var(--danger)}
+
+.od{font-weight:700}
+.od.hi{color:var(--danger)}
+.od.mid{color:var(--s-enforce)}
+.od.ok{color:var(--s-closed)}
+
+/* filter bar */
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.chip{padding:7px 14px;border:1px solid var(--line2);background:var(--surface);border-radius:20px;font-size:13px;font-weight:500;color:var(--muted);transition:.12s}
+.chip:hover{border-color:var(--brass2);color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .c{margin-left:6px;font-size:11.5px;opacity:.7}
+.spacer{flex:1}
+.btn{padding:8px 15px;border-radius:9px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:.12s}
+.btn-pri{background:var(--brass);color:#fff}
+.btn-pri:hover{background:#9a7330}
+.btn-gho{background:var(--surface);border:1px solid var(--line2);color:var(--ink)}
+.btn-gho:hover{border-color:var(--brass2);background:var(--brass-bg)}
+.btn-sm{padding:5px 11px;font-size:12.5px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,30,50,.42);z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:560px;max-width:94vw;background:var(--canvas);z-index:50;box-shadow:-12px 0 40px rgba(20,30,50,.18);transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.drawer.show{transform:translateX(0)}
+.dr-head{background:var(--ink);color:#fff;padding:18px 22px;display:flex;align-items:flex-start;gap:14px}
+.dr-head .av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;background:var(--brass);flex-shrink:0}
+.dr-head h2{font-size:18px;font-weight:700}
+.dr-head .meta{font-size:12.5px;color:#aab6d2;margin-top:3px}
+.dr-head .x{margin-left:auto;color:#aab6d2;font-size:22px;line-height:1;padding:2px 6px}
+.dr-head .x:hover{color:#fff}
+.dr-body{flex:1;overflow-y:auto;padding:18px}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.sec-h{padding:11px 16px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--brass);background:var(--brass-bg);border-bottom:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.kv .row{padding:9px 16px;border-bottom:1px solid var(--line)}
+.kv .row:nth-last-child(-n+2){border-bottom:none}
+.kv .row.full{grid-column:1/3}
+.kv .k{font-size:11.5px;color:var(--muted);margin-bottom:1px}
+.kv .v{font-size:14px;font-weight:500;word-break:break-word}
+.stepper{display:flex;padding:16px;gap:4px}
+.stp{flex:1;text-align:center;position:relative}
+.stp .c{width:30px;height:30px;border-radius:50%;background:var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin:0 auto 7px;border:2px solid var(--line)}
+.stp .t{font-size:11.5px;color:var(--muted)}
+.stp.done .c{background:var(--s-closed);color:#fff;border-color:var(--s-closed)}
+.stp.cur .c{background:var(--brass);color:#fff;border-color:var(--brass);box-shadow:0 0 0 4px var(--brass-bg)}
+.stp.cur .t{color:var(--ink);font-weight:700}
+.stp:not(:last-child):before{content:'';position:absolute;top:15px;left:55%;width:90%;height:2px;background:var(--line)}
+.stp.done:not(:last-child):before{background:var(--s-closed)}
+
+.timeline{padding:8px 16px 14px}
+.tl{display:flex;gap:12px;padding:10px 0;position:relative}
+.tl:not(:last-child):before{content:'';position:absolute;left:14px;top:30px;bottom:-4px;width:2px;background:var(--line)}
+.tl .ic{width:30px;height:30px;border-radius:50%;background:var(--brass-bg);color:var(--brass);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;z-index:1}
+.tl .body b{font-size:13.5px}
+.tl .body p{font-size:13px;color:var(--text);margin-top:1px}
+.tl .body .when{font-size:11.5px;color:var(--muted2);margin-top:2px}
+.dr-foot{padding:13px 18px;background:var(--surface);border-top:1px solid var(--line);display:flex;gap:9px}
+.dr-foot select,.dr-foot input{flex:1;padding:9px 11px;border:1px solid var(--line2);border-radius:8px}
+
+.addlog{padding:0 16px 14px}
+.addlog textarea{width:100%;border:1px solid var(--line2);border-radius:8px;padding:9px 11px;resize:vertical;min-height:56px}
+.addlog .rowf{display:flex;gap:9px;margin-top:9px}
+.addlog select{flex:1;padding:8px 10px;border:1px solid var(--line2);border-radius:8px}
+
+/* mapping */
+.map-row{display:grid;grid-template-columns:1fr 36px 1fr;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line)}
+.map-row:last-child{border-bottom:none}
+.map-src{font-size:13.5px;font-weight:500}
+.map-src small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.map-arr{text-align:center;color:var(--brass);font-size:15px}
+.map-dst{font-size:12.5px;font-family:ui-monospace,monospace;color:var(--ink2);background:var(--surface2);padding:5px 9px;border-radius:6px;border:1px solid var(--line)}
+
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .ic{font-size:34px;opacity:.4;margin-bottom:10px}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+
+.note{background:var(--brass-bg);border:1px solid var(--brass2);border-radius:var(--radius);padding:13px 16px;font-size:13px;color:#6e5418;display:flex;gap:10px;margin-bottom:18px}
+.note .ic{font-size:16px}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:11px;font-size:14px;font-weight:500;z-index:200;opacity:0;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;align-items:center;gap:9px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:780px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;z-index:60;transform:translateX(-100%);transition:.25s;width:236px}
+  .side.open{transform:translateX(0)}
+  .topsearch input{width:150px}
+  .menu-btn{display:flex!important}
+}
+.menu-btn{display:none;font-size:22px;color:var(--ink);padding:4px}
+
+/* drawer tabs */
+.dr-steps{background:var(--surface);border-bottom:1px solid var(--line)}
+.dr-tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--line);padding:0 14px;gap:2px}
+.dr-tab{padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.dr-tab:hover{color:var(--ink)}
+.dr-tab.on{color:var(--brass);border-color:var(--brass)}
+.dr-tab .ct{background:var(--brass-bg);color:var(--brass);font-size:11px;padding:0 6px;border-radius:9px;margin-left:5px;font-weight:700}
+.pane{display:none}
+.pane.on{display:block}
+
+/* upload */
+.drop{border:2px dashed var(--line2);border-radius:11px;padding:20px;text-align:center;background:var(--surface2);transition:.15s;cursor:pointer}
+.drop:hover,.drop.drag{border-color:var(--brass);background:var(--brass-bg)}
+.drop .ic{font-size:26px;opacity:.45}
+.drop b{display:block;color:var(--ink);font-size:14px;margin-top:6px}
+.drop small{font-size:12.5px;color:var(--muted)}
+.catpick{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 4px}
+.catpick button{padding:5px 12px;border:1px solid var(--line2);border-radius:18px;font-size:12.5px;color:var(--muted);background:var(--surface);transition:.12s}
+.catpick button:hover{border-color:var(--brass2)}
+.catpick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.catpick-lab{font-size:12px;color:var(--muted);font-weight:600;margin-top:13px}
+
+/* doc rows */
+.doc{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:9px;transition:.12s}
+.doc:hover{border-color:var(--brass2);box-shadow:var(--shadow)}
+.doc .thumb{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;flex-shrink:0}
+.doc .meta{flex:1;min-width:0}
+.doc .meta b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.doc .meta b:hover{color:var(--brass)}
+.doc .meta .sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+.doc .catlbl{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:10px;display:inline-block}
+.doc .acts{display:flex;gap:2px;flex-shrink:0}
+.doc .acts button{padding:6px 8px;border-radius:7px;color:var(--muted2);font-size:15px}
+.doc .acts button:hover{background:var(--surface2);color:var(--ink)}
+.docgroup{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 9px;display:flex;align-items:center;gap:8px}
+.docgroup:after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(15,22,40,.85);z-index:120;display:none;align-items:center;justify-content:center;padding:28px}
+.lb.show{display:flex}
+.lb-inner{background:var(--surface);border-radius:13px;max-width:860px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.lb-head{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}
+.lb-head .thumb{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0}
+.lb-head b{font-size:14.5px}
+.lb-head .x{margin-left:auto;font-size:21px;color:var(--muted);padding:2px 7px}
+.lb-head .x:hover{color:var(--ink)}
+.lb-body{flex:1;overflow:auto;background:var(--surface2);display:flex;align-items:center;justify-content:center;min-height:340px}
+.lb-body img{max-width:100%;max-height:80vh;display:block}
+.lb-body iframe{width:100%;height:80vh;border:none}
+.lb-ph{text-align:center;padding:54px 30px;color:var(--muted)}
+.lb-ph .big{font-size:64px;opacity:.28;line-height:1}
+.lb-ph b{display:block;color:var(--ink);font-size:16px;margin:14px 0 4px}
+
+/* lightbox footer + paper mode */
+.lb-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px;background:var(--surface)}
+.lb-body.paper-mode{align-items:flex-start;padding:24px;background:#e9ebef}
+.paper{background:#fff;color:#1a1a1a;font-family:'Sarabun',sans-serif;width:100%;max-width:720px;margin:0 auto;padding:46px 52px;font-size:15px;line-height:1.9;box-shadow:0 2px 14px rgba(0,0,0,.14)}
+.paper p{margin:0 0 9px;text-align:justify}
+.paper .ind{text-indent:2.6em}
+.paper .ph-head{display:flex;gap:14px;align-items:center;border-bottom:2px solid #1b2a4a;padding-bottom:12px;margin-bottom:10px}
+.paper .ph-seal{width:46px;height:46px;border-radius:50%;background:#1b2a4a;color:#caa25a;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #b08537;flex-shrink:0}
+.paper .ph-org{font-weight:800;font-size:18px;color:#1b2a4a}
+.paper .ph-sub{font-size:11.5px;color:#555}
+.paper .ph-meta{display:flex;justify-content:space-between;margin:12px 0}
+.paper .ph-center{text-align:center;font-size:17px;margin:4px 0 8px}
+.paper .ph-court{text-align:center;margin-bottom:6px}
+.paper .ph-body{margin-top:8px}
+.paper .ph-sign{margin-top:42px;text-align:center;float:right;width:300px}
+.paper .ph-line{border-bottom:1px dotted #333;margin:32px 30px 6px}
+.paper:after{content:'';display:block;clear:both}
+
+/* template picker */
+.tpl-card{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:13px;border:1px solid var(--line);border-radius:11px;margin-bottom:9px;background:var(--surface);transition:.12s}
+.tpl-card:hover{border-color:var(--brass2);background:var(--brass-bg)}
+.tpl-card .thumb{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;flex-shrink:0}
+.tpl-card b{font-size:14px}
+.tpl-card .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.tpl-card .go{margin-left:auto;font-size:20px;color:var(--muted2)}
+.tpl-note{background:var(--brass-bg);border:1px solid var(--brass2);border-radius:9px;padding:10px 13px;font-size:12px;color:#6e5418;margin-top:8px}
+.genbar{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--brass2);background:var(--brass-bg);border-radius:11px;margin-bottom:12px}
+.genbar b{font-size:13.5px;color:var(--ink)}
+.genbar .sub{font-size:11.5px;color:#6e5418;margin-top:1px}
+.genbar button{margin-left:auto;flex-shrink:0}
+
+/* form fields in lightbox */
+.fld-l{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+#lb select,#lb input[type=text],#lb input[type=date]{width:100%;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+#lb select:focus,#lb input:focus{outline:none;border-color:var(--brass2)}
+
+/* calendar */
+.cal-top{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cal-title{font-size:18px;font-weight:800;color:var(--ink);margin-right:6px}
+.cal-layout{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+@media(max-width:1000px){.cal-layout{grid-template-columns:1fr}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-wd{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:3px}
+.cal-cell{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:90px;padding:6px}
+.cal-cell.out{background:var(--surface2)}
+.cal-cell.out .cal-day{color:var(--muted2);font-weight:400}
+.cal-cell.today{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.cal-day{font-weight:700;font-size:13px;margin-bottom:4px}
+.cal-day.t{color:var(--brass)}
+.cal-ev{display:block;width:100%;text-align:left;font-size:11px;padding:2px 6px;border-radius:5px;margin-bottom:3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.cal-ev:hover{filter:brightness(1.08)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;padding-top:13px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.cal-legend .leg{display:flex;align-items:center;gap:6px}
+.cal-legend .d{width:9px;height:9px;border-radius:50%}
+.up-ev{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.up-ev:hover{background:var(--brass-bg)}
+.up-ev:last-child{border-bottom:none}
+.up-date{border:2px solid;border-radius:9px;width:48px;text-align:center;padding:5px 0;flex-shrink:0}
+.up-date b{display:block;font-size:18px;line-height:1.1;color:var(--ink)}
+.up-date span{font-size:11px;color:var(--muted)}
+.up-body b{font-size:13.5px}
+.up-body .sub{font-size:12px;color:var(--muted)}
+.ev-mini{display:flex;gap:9px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.ev-mini:hover b{color:var(--brass)}
+.ev-mini .d{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.ev-mini b{font-size:13.5px}
+.ev-mini .sub{font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-card">
+    <div class="login-head">
+      <div class="seal">นว</div>
+      <h1>สำนักงานทนายความนิติวัฒน์</h1>
+      <p>ระบบบริหารงานทวงหนี้ · บังคับคดี · ฟ้องคดี</p>
+    </div>
+    <div class="login-body">
+      <div class="lbl">เลือกบัญชีผู้ใช้เพื่อเข้าสู่ระบบ</div>
+      <div class="user-pick" id="userPick"></div>
+    </div>
+    <div class="login-foot">
+      เวอร์ชันสาธิต (Prototype) — ใช้ข้อมูลตัวอย่างจากไฟล์จริงของท่าน<br>สิทธิ์การเข้าถึงเมนูจะเปลี่ยนตามบทบาทของผู้ใช้
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="shell">
+    <aside class="side" id="side">
+      <div class="side-brand">
+        <div class="seal">นว</div>
+        <div class="tt"><b>นิติวัฒน์</b><span>Legal Case System</span></div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-user" id="sideUser"></div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <button class="menu-btn" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+        <div class="crumb" id="crumb">หน้าหลัก</div>
+        <div class="topsearch">
+          <span class="si">🔍</span>
+          <input id="globalSearch" placeholder="ค้นหาชื่อ / สัญญา / ทะเบียนรถ / เลขบัตร" oninput="onSearch(this.value)">
+        </div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<div class="lb" id="lb" onclick="if(event.target.id==='lb')closeLb()"></div>
+
+<script>
+/* ============ DATE HELPER (DDMMYY พ.ศ. -> readable) ============ */
+const THM=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function thaiDate(raw){
+  if(!raw) return '—';
+  let s=String(raw); if(s.length===5)s='0'+s; if(s.length!==6)return s;
+  const d=+s.slice(0,2),m=+s.slice(2,4),y=2500+ +s.slice(4,6);
+  if(m<1||m>12)return s;
+  return `${d} ${THM[m]} ${y}`;
+}
+const baht=n=>(+n||0).toLocaleString('th-TH');
+
+/* ============ USERS / ROLES ============ */
+const ROLE_MENUS={
+  admin:['dashboard','debtors','collect','enforce','litig','calendar','docs','import','users'],
+  lawyer:['dashboard','debtors','enforce','litig','calendar','docs'],
+  collector:['dashboard','debtors','collect','calendar','docs'],
+  staff:['dashboard','debtors','calendar','docs','import']
+};
+const USERS=[
+  {id:'u1',name:'สมศักดิ์ นิติวัฒน์',role:'admin',roleLabel:'ผู้ดูแลระบบ / หัวหน้าสำนักงาน',color:'#1b2a4a'},
+  {id:'u2',name:'ทนายปกรณ์ ธรรมรักษ์',role:'lawyer',roleLabel:'ทนายความ',color:'#6d28d9'},
+  {id:'u3',name:'สุดารัตน์ เร่งรัด',role:'collector',roleLabel:'เจ้าหน้าที่เร่งรัดหนี้',color:'#b9791a'},
+  {id:'u4',name:'อนุชา ธุรการ',role:'staff',roleLabel:'นิติกร / ธุรการ',color:'#15803d'}
+];
+let ME=null;
+
+/* ============ SEED DATA (from real MTC file) ============ */
+const RAW=[
+ {b:'23',name:'จิตลดา อำไพจิตร์',cid:'023E2-00004-5',ct:'661002',addr:'31 ม.5 ต.ลำลูกบัว',amp:'ดอนตูม',prov:'นครปฐม',prod:'C802101',loan:336000,os:250945,due:0,pen:0,target:0,prin:147120.29,chassis:'MHKM1CA2TBK002531',engine:'3SZ-3431',plate:'กษ2379นฐ',brand:'TOYOTA',model:'AVANZA',phone:'0982219201',idc:'1779900099372',lastpay:'160567',odue:0,job:'รับจ้างรายวัน',transfer:'50467',byear:'2533'},
+ {b:'23',name:'สมชาย ชาวนา',cid:'02371-00143-1',ct:'661123',addr:'34/2 ม.11 ต.หนองงูเหลือม',amp:'เมืองนครปฐม',prov:'นครปฐม',prod:'C721302',loan:207936,os:162114,due:3274,pen:100,target:3374,prin:104699.41,chassis:'MM8UN2D2300601436',engine:'WLAT-683663',plate:'บร420นฐ',brand:'MAZDA',model:'BT-50 FREESTYLE CAB 2.5',phone:'0892541179',idc:'3730100407569',lastpay:'310767',odue:38,job:'รับจ้างรายวัน',transfer:'290667',byear:'2498'},
+ {b:'24',name:'เฉลียว ใจดี',cid:'02475-00024-7',ct:'660607',addr:'33/9 ม.7 ต.แก่งเสี้ยน',amp:'เมืองกาญจนบุรี',prov:'กาญจนบุรี',prod:'C721101',loan:163080,os:104638,due:0,pen:0,target:0,prin:69073.74,chassis:'MR054HY9104010328',engine:'1NZ-X416274',plate:'กจ5634กจ',brand:'TOYOTA',model:'YARIS',phone:'0806861380',idc:'3710100623725',lastpay:'160567',odue:0,job:'รับจ้างรายวัน',transfer:'300467',byear:'2511'},
+ {b:'24',name:'ชนิสรา อังคตรีรัตน์',cid:'02437-00090-0',ct:'660531',addr:'44/46 ม.1 ต.ท่าม่วง',amp:'ท่าม่วง',prov:'กาญจนบุรี',prod:'C751801',loan:270450,os:227107,due:39595,pen:1050,target:40645,prin:150844.28,chassis:'PE3BWAF191EN03018',engine:'AT108391',plate:'กย3967กจ',brand:'MAZDA',model:'MAZDA 3',phone:'0989787968',idc:'1660100105516',lastpay:'171166',odue:309,job:'ข้าราชการ',transfer:'311066',byear:'2534'},
+ {b:'24',name:'ชำนาญ จันเจริญ',cid:'024E7-00095-5',ct:'660531',addr:'282 ม.9 ต.วังด้ง',amp:'เมืองกาญจนบุรี',prov:'กาญจนบุรี',prod:'C801402',loan:222720,os:173219,due:14531,pen:500,target:15031,prin:121738.97,chassis:'MP1TFR77H4T138189',engine:'4JH1CH9133',plate:'กธ4768กจ',brand:'ISUZU',model:'ADVENTURE',phone:'0843848732',idc:'1440500106058',lastpay:'290667',odue:156,job:'รับจ้างรายวัน',transfer:'300467',byear:'2532'},
+ {b:'24',name:'โชติ อินทรีย์วงศ์',cid:'024E7-00096-2',ct:'660824',addr:'55/19 ม.5 ต.หนองบัว',amp:'เมืองกาญจนบุรี',prov:'กาญจนบุรี',prod:'C502301',loan:307050,os:191607,due:7377,pen:150,target:7527,prin:142688.3,chassis:'MRHCP1630AP202359',engine:'R20A3AP02350',plate:'กธ5114กจ',brand:'HONDA',model:'ACCORD 2.0',phone:'0865596503',idc:'5710100010274',lastpay:'160567',odue:37,job:'รับจ้างรายวัน',transfer:'300467',byear:'2500'}
+];
+
+/* stage rules + assignment + activity (seeded so multi-user is visible) */
+const SEED_EXTRA=[
+ {stage:'collect',assignee:'u3',status:'กำลังติดตาม',acts:[{t:'import',u:'u4',w:'5 เม.ย. 2567',txt:'นำเข้าข้อมูลจากแฟ้ม MTC ล็อต 2567-04'},{t:'note',u:'u3',w:'10 มิ.ย. 2569',txt:'ลูกหนี้ชำระปกติ ติดตามตามรอบ'}]},
+ {stage:'collect',assignee:'u3',status:'นัดชำระ',acts:[{t:'import',u:'u4',w:'29 มิ.ย. 2567',txt:'นำเข้าข้อมูลจากแฟ้ม MTC ล็อต 2567-06'},{t:'call',u:'u3',w:'2 มิ.ย. 2569',txt:'โทรแจ้งยอดค้าง 3,374 บาท ลูกหนี้รับปากชำระภายใน 7 วัน'}]},
+ {stage:'collect',assignee:'u3',status:'กำลังติดตาม',acts:[{t:'import',u:'u4',w:'30 เม.ย. 2567',txt:'นำเข้าข้อมูลจากแฟ้ม MTC ล็อต 2567-04'}]},
+ {stage:'litig',assignee:'u2',status:'อยู่ระหว่างสืบพยาน',court:'ศาลจังหวัดกาญจนบุรี',caseNo:'ผบ.1245/2568',hearing:'120869',acts:[{t:'import',u:'u4',w:'31 ต.ค. 2566',txt:'นำเข้าข้อมูลจากแฟ้ม MTC ล็อต 2566-10'},{t:'call',u:'u3',w:'15 ก.พ. 2568',txt:'ติดตามทวงถามหลายครั้ง ไม่สามารถติดต่อได้'},{t:'enforce',u:'u2',w:'20 มี.ค. 2568',txt:'ส่งหนังสือบอกกล่าวทวงถามครั้งสุดท้าย (NOTICE)'},{t:'litig',u:'u2',w:'10 เม.ย. 2568',txt:'ยื่นฟ้องต่อศาลจังหวัดกาญจนบุรี คดีหมายเลข ผบ.1245/2568'}]},
+ {stage:'enforce',assignee:'u2',status:'ส่งหนังสือบอกกล่าว',acts:[{t:'import',u:'u4',w:'30 เม.ย. 2567',txt:'นำเข้าข้อมูลจากแฟ้ม MTC ล็อต 2567-04'},{t:'call',u:'u3',w:'18 ม.ค. 2569',txt:'ทวงถามทางโทรศัพท์ 3 ครั้ง ลูกหนี้ผิดนัดต่อเนื่อง'},{t:'enforce',u:'u2',w:'5 พ.ค. 2569',txt:'ออกหนังสือบอกกล่าวทวงถาม (Notice) กำหนดชำระภายใน 30 วัน'}]},
+ {stage:'collect',assignee:'u3',status:'นัดชำระ',acts:[{t:'import',u:'u4',w:'30 เม.ย. 2567',txt:'นำเข้าข้อมูลจากแฟ้ม MTC ล็อต 2567-04'},{t:'note',u:'u3',w:'8 มิ.ย. 2569',txt:'ลูกหนี้ขอผ่อนชำระยอดค้าง แบ่งเป็น 2 งวด'}]}
+];
+
+const STAGES={collect:{label:'งานทวงหนี้',cls:'t-collect',step:1},enforce:{label:'งานบังคับคดี',cls:'t-enforce',step:2},litig:{label:'งานฟ้องคดี',cls:'t-litig',step:3},closed:{label:'ปิดคดี',cls:'t-closed',step:4}};
+const STEP_LABELS=['รับเข้า','ทวงหนี้','บังคับคดี','ฟ้องคดี'];
+
+let DB=[];
+function buildDB(){
+  DB=RAW.map((r,i)=>{
+    const e=SEED_EXTRA[i];
+    return {...r,id:'C'+(1001+i),seller:'MTC (เมืองไทย แคปปิตอล)',lot:'2567-'+(r.transfer?r.transfer.slice(2,4):'04'),
+      stage:e.stage,assignee:e.assignee,status:e.status,court:e.court||'',caseNo:e.caseNo||'',hearing:e.hearing||'',acts:e.acts.slice()};
+  });
+}
+buildDB();
+
+/* ============ DOCUMENTS ============ */
+const DOC_CATS={
+ contract:{label:'สัญญา',color:'#1b6e8c',ic:'📄'},
+ assign:{label:'หนังสือโอนสิทธิ',color:'#0f766e',ic:'🔁'},
+ poa:{label:'หนังสือมอบอำนาจ',color:'#4d7c0f',ic:'✍️'},
+ notice:{label:'หนังสือบอกกล่าว',color:'#c2410c',ic:'✉️'},
+ plaint:{label:'คำฟ้อง',color:'#6d28d9',ic:'⚖️'},
+ answer:{label:'คำให้การ',color:'#9333ea',ic:'📝'},
+ judgment:{label:'คำพิพากษา',color:'#b91c1c',ic:'🏛️'},
+ execution:{label:'หมาย/บังคับคดี',color:'#be123c',ic:'🔨'},
+ collateral:{label:'หลักประกัน/เล่มทะเบียน',color:'#b9791a',ic:'🚗'},
+ id:{label:'เอกสารส่วนตัว',color:'#475569',ic:'🪪'},
+ payment:{label:'หลักฐานชำระ',color:'#15803d',ic:'💵'},
+ other:{label:'อื่น ๆ',color:'#64748b',ic:'📎'}
+};
+const CAT_ORDER=Object.keys(DOC_CATS);
+let DOCS={}, DOC_SEQ=1;
+function buildDocs(){
+ DOCS={}; DB.forEach(d=>DOCS[d.id]=[]);
+ const add=(cid,cat,name,by,when)=>DOCS[cid].push({id:'D'+(DOC_SEQ++),cat,name,size:'1.2 MB',by,when,url:null,mime:'application/pdf',seeded:true});
+ DB.forEach(d=>{
+   add(d.id,'contract','สัญญาเช่าซื้อ_'+d.ct+'.pdf','u4',thaiDate(d.transfer));
+   add(d.id,'assign','หนังสือโอนสิทธิเรียกร้อง_MTC.pdf','u4',thaiDate(d.transfer));
+   add(d.id,'collateral','เล่มทะเบียนรถ_'+d.plate+'.pdf','u4',thaiDate(d.transfer));
+ });
+ const enf=DB.find(d=>d.stage==='enforce'); if(enf)add(enf.id,'notice','หนังสือบอกกล่าวทวงถาม.pdf','u2','5 พ.ค. 2569');
+ const lit=DB.find(d=>d.stage==='litig'); if(lit){add(lit.id,'poa','หนังสือมอบอำนาจ.pdf','u1','5 เม.ย. 2568');add(lit.id,'notice','หนังสือบอกกล่าวทวงถาม.pdf','u2','20 มี.ค. 2568');add(lit.id,'plaint','คำฟ้อง_ผบ1245-2568.pdf','u2','10 เม.ย. 2568');}
+}
+buildDocs();
+const docCount=cid=>(DOCS[cid]||[]).length;
+const allDocs=()=>Object.entries(DOCS).flatMap(([cid,arr])=>arr.map(d=>({...d,case:DB.find(c=>c.id===cid)})));
+function fmtSize(b){if(typeof b==='string')return b;if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(0)+' KB';return (b/1048576).toFixed(1)+' MB';}
+
+/* ============ DATE HELPERS (ISO + Thai) ============ */
+function isoOf(dt){return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;}
+const TODAY=isoOf(new Date());
+function fmtISOThai(iso){if(!iso)return '—';const [y,m,d]=iso.split('-').map(Number);return `${d} ${THM[m]} ${y+543}`;}
+function isoToParts(iso){const [y,m,d]=iso.split('-').map(Number);return {y,m,d};}
+
+/* ============ COURT CALENDAR / EVENTS ============ */
+const EV_TYPES={
+ hearing:{label:'นัดพิจารณา/สืบพยาน',color:'#6d28d9'},
+ mediation:{label:'นัดไกล่เกลี่ย',color:'#1b6e8c'},
+ judgment:{label:'นัดฟังคำพิพากษา',color:'#b91c1c'},
+ deadline:{label:'ครบกำหนด/เส้นตาย',color:'#c2410c'},
+ appointment:{label:'นัดหมายอื่น ๆ',color:'#15803d'}
+};
+let EVENTS=[], EV_SEQ=1, CAL=null;
+function buildEvents(){
+ EVENTS=[];
+ const add=(cid,date,type,title,by)=>EVENTS.push({id:'E'+(EV_SEQ++),caseId:cid,date,type,title,by:by||'u2'});
+ const lit=DB.find(d=>d.stage==='litig'), enf=DB.find(d=>d.stage==='enforce');
+ if(lit){add(lit.id,'2026-06-26','mediation','นัดไกล่เกลี่ย เวลา 09.00 น.');add(lit.id,'2026-08-12','hearing','นัดสืบพยานโจทก์ คดี ผบ.1245/2568');add(lit.id,'2026-09-30','judgment','นัดฟังคำพิพากษา (โดยประมาณ)');}
+ if(enf)add(enf.id,'2026-06-18','deadline','ครบกำหนดหนังสือบอกกล่าว — เตรียมยื่นฟ้อง');
+ const c1=DB.find(d=>d.name.startsWith('สมชาย')); if(c1)add(c1.id,'2026-06-20','appointment','นัดลูกหนี้เข้าชำระยอดค้าง','u3');
+ const c2=DB.find(d=>d.name.startsWith('โชติ')); if(c2)add(c2.id,'2026-06-30','appointment','ติดตามผลการผ่อนชำระ','u3');
+}
+buildEvents();
+const evByCase=cid=>EVENTS.filter(e=>e.caseId===cid).sort((a,b)=>a.date<b.date?-1:1);
+
+/* ============ DOCUMENT TEMPLATES (auto-generate) ============ */
+function assigneeName(d){const u=userById(d.assignee);return (u&&(u.role==='lawyer'||u.role==='admin'))?u.name:'ทนายปกรณ์ ธรรมรักษ์';}
+const LETTERHEAD=`<div class="ph-head"><div class="ph-seal">นว</div><div><div class="ph-org">สำนักงานทนายความนิติวัฒน์</div><div class="ph-sub">เลขที่ 99 ถนนนิติธรรม แขวงพระบรมมหาราชวัง เขตพระนคร กรุงเทพมหานคร 10200 · โทร. 02-000-0000</div></div></div>`;
+function noticeTpl(d){const total=d.due+d.pen;return `${LETTERHEAD}
+ <div class="ph-meta"><div>ที่ นว. ${d.id}/2569</div><div>วันที่ ${fmtISOThai(TODAY)}</div></div>
+ <p><b>เรื่อง</b>&nbsp;&nbsp;ขอบอกกล่าวทวงถามให้ชำระหนี้</p>
+ <p><b>เรียน</b>&nbsp;&nbsp;${d.name}</p>
+ <p><b>อ้างถึง</b>&nbsp;&nbsp;สัญญาเช่าซื้อเลขที่ ${d.ct}</p>
+ <div class="ph-body">
+ <p class="ind">ตามที่ท่านได้ทำสัญญาเช่าซื้อรถยนต์ยี่ห้อ ${d.brand} รุ่น ${d.model} หมายเลขทะเบียน ${d.plate} ไว้กับ บริษัท เมืองไทย แคปปิตอล จำกัด (มหาชน) ตามสัญญาเลขที่ ${d.ct} ซึ่งต่อมาบริษัทดังกล่าวได้โอนสิทธิเรียกร้องตามสัญญาให้แก่ลูกความของข้าพเจ้า และข้าพเจ้าในฐานะทนายความผู้รับมอบอำนาจได้รับมอบหมายให้ดำเนินการทวงถามหนี้รายนี้ นั้น</p>
+ <p class="ind">ปรากฏว่าท่านผิดนัดไม่ชำระค่าเช่าซื้อตามกำหนด โดยคำนวณยอดถึงวันที่มีหนังสือฉบับนี้ ท่านค้างชำระเป็นเงินทั้งสิ้น ${baht(total)} บาท (ค่างวดค้างชำระ ${baht(d.due)} บาท และค่าปรับ ${baht(d.pen)} บาท) และมีหนี้คงค้างตามสัญญาจำนวน ${baht(d.os)} บาท</p>
+ <p class="ind">ข้าพเจ้าจึงขอบอกกล่าวมายังท่าน ให้ท่านนำเงินจำนวนดังกล่าวมาชำระ หรือติดต่อเพื่อชำระหนี้ ภายในกำหนด 15 (สิบห้า) วัน นับแต่วันที่ได้รับหนังสือฉบับนี้ หากพ้นกำหนดแล้วท่านยังเพิกเฉย ข้าพเจ้ามีความจำเป็นต้องดำเนินคดีตามกฎหมายกับท่านจนถึงที่สุด โดยท่านจะต้องรับผิดในค่าฤชาธรรมเนียมและค่าทนายความที่เกิดขึ้นทั้งหมด</p>
+ <p class="ind">จึงเรียนมาเพื่อโปรดทราบและดำเนินการภายในกำหนด</p></div>
+ <div class="ph-sign"><div>ขอแสดงความนับถือ</div><div class="ph-line"></div><div>( ${assigneeName(d)} )</div><div>ทนายความผู้รับมอบอำนาจ</div></div>`;}
+function assignTpl(d){return `${LETTERHEAD}
+ <div class="ph-meta"><div>ที่ นว. ${d.id}/2569</div><div>วันที่ ${fmtISOThai(TODAY)}</div></div>
+ <p><b>เรื่อง</b>&nbsp;&nbsp;ขอบอกกล่าวการโอนสิทธิเรียกร้อง</p>
+ <p><b>เรียน</b>&nbsp;&nbsp;${d.name}</p>
+ <div class="ph-body">
+ <p class="ind">ด้วย บริษัท เมืองไทย แคปปิตอล จำกัด (มหาชน) เจ้าหนี้ตามสัญญาเช่าซื้อเลขที่ ${d.ct} ที่ท่านได้ทำไว้ ได้ตกลงโอนสิทธิเรียกร้องและบรรดาสิทธิทั้งปวงตามสัญญาดังกล่าว ให้แก่ลูกความของข้าพเจ้าเป็นผู้รับโอนสิทธิ โดยถูกต้องตามประมวลกฎหมายแพ่งและพาณิชย์</p>
+ <p class="ind">ข้าพเจ้าจึงขอบอกกล่าวการโอนสิทธิเรียกร้องดังกล่าวมายังท่าน เพื่อให้ท่านทราบว่านับแต่นี้ผู้รับโอนสิทธิเป็นเจ้าหนี้ผู้มีสิทธิรับชำระหนี้ตามสัญญาแต่เพียงผู้เดียว ขอให้ท่านชำระหนี้ที่ค้างอยู่จำนวน ${baht(d.os)} บาท ต่อผู้รับโอนสิทธิผ่านสำนักงานของข้าพเจ้าต่อไป</p>
+ <p class="ind">จึงเรียนมาเพื่อโปรดทราบ</p></div>
+ <div class="ph-sign"><div>ขอแสดงความนับถือ</div><div class="ph-line"></div><div>( ${assigneeName(d)} )</div><div>ทนายความผู้รับมอบอำนาจ</div></div>`;}
+function plaintTpl(d){return `
+ <div class="ph-center"><b>คำฟ้อง</b></div>
+ <div class="ph-court">${d.court||'ศาลจังหวัด....................'}</div>
+ <div class="ph-meta"><div>คดีหมายเลขดำที่ ${d.caseNo||'............/2569'}</div><div>วันที่ ${fmtISOThai(TODAY)}</div></div>
+ <p>ความแพ่ง</p>
+ <p>ระหว่าง&nbsp;&nbsp;&nbsp;&nbsp;บริษัท ทรีเอ็นเอส เซอร์วิสเซส จำกัด&nbsp;&nbsp;&nbsp;&nbsp;โจทก์</p>
+ <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${d.name}&nbsp;&nbsp;&nbsp;&nbsp;จำเลย</p>
+ <p><b>เรื่อง</b>&nbsp;&nbsp;ผิดสัญญาเช่าซื้อ เรียกทรัพย์คืนและค่าเสียหาย</p>
+ <p><b>ทุนทรัพย์</b>&nbsp;&nbsp;${baht(d.os)} บาท</p>
+ <div class="ph-body">
+ <p class="ind"><b>ข้อ 1.</b> เดิมจำเลยได้ทำสัญญาเช่าซื้อรถยนต์ยี่ห้อ ${d.brand} รุ่น ${d.model} หมายเลขทะเบียน ${d.plate} หมายเลขตัวถัง ${d.chassis} ไว้กับ บริษัท เมืองไทย แคปปิตอล จำกัด (มหาชน) ตามสัญญาเช่าซื้อเลขที่ ${d.ct} ในราคาเช่าซื้อรวมทั้งสิ้น ${baht(d.loan)} บาท ต่อมาบริษัทดังกล่าวได้โอนสิทธิเรียกร้องตามสัญญาให้แก่โจทก์โดยชอบด้วยกฎหมาย โจทก์จึงมีอำนาจฟ้อง</p>
+ <p class="ind"><b>ข้อ 2.</b> ภายหลังทำสัญญา จำเลยได้รับมอบรถยนต์ที่เช่าซื้อไปแล้ว แต่จำเลยผิดนัดไม่ชำระค่าเช่าซื้อตามกำหนดติดต่อกันเกินกว่าสามงวด เป็นเหตุให้สัญญาเช่าซื้อเลิกกัน ปัจจุบันจำเลยค้างชำระและมีหนี้คงค้างตามสัญญาเป็นเงิน ${baht(d.os)} บาท</p>
+ <p class="ind"><b>ข้อ 3.</b> โจทก์ได้มีหนังสือบอกกล่าวทวงถามให้จำเลยชำระหนี้และส่งมอบรถยนต์คืนแล้ว แต่จำเลยเพิกเฉย ทำให้โจทก์ได้รับความเสียหาย</p>
+ <p class="ind"><b>ข้อ 4.</b> โจทก์ไม่มีทางอื่นใดที่จะบังคับจำเลยได้ จึงต้องนำคดีมาฟ้องต่อศาลนี้เพื่อขอบารมีศาลเป็นที่พึ่ง</p>
+ <p class="ind" style="margin-top:8px"><b>ควรมิควรแล้วแต่จะโปรด</b></p>
+ <p class="ph-center" style="margin:12px 0 6px"><b>คำขอท้ายฟ้อง</b></p>
+ <p class="ind">ขอศาลได้โปรดมีคำพิพากษาหรือคำสั่งดังต่อไปนี้</p>
+ <p class="ind">1. ให้จำเลยส่งมอบรถยนต์ที่เช่าซื้อคืนแก่โจทก์ในสภาพเรียบร้อยใช้การได้ดี หากคืนไม่ได้ให้ใช้ราคาแทนเป็นเงิน ${baht(d.prin)} บาท</p>
+ <p class="ind">2. ให้จำเลยชำระหนี้ค้างชำระและค่าเสียหายเป็นเงิน ${baht(d.os)} บาท พร้อมดอกเบี้ยตามกฎหมายนับแต่วันฟ้องจนกว่าจะชำระเสร็จแก่โจทก์</p>
+ <p class="ind">3. ให้จำเลยใช้ค่าฤชาธรรมเนียมและค่าทนายความแทนโจทก์</p></div>
+ <div class="ph-sign"><div class="ph-line"></div><div>( ${assigneeName(d)} )</div><div>ทนายความโจทก์</div></div>`;}
+const TEMPLATES={
+ notice:{label:'หนังสือบอกกล่าวทวงถาม',ic:'✉️',cat:'notice',color:'#c2410c',desc:'แจ้งให้ลูกหนี้ชำระภายในกำหนด 15 วัน',build:noticeTpl},
+ assign:{label:'หนังสือบอกกล่าวการโอนสิทธิเรียกร้อง',ic:'🔁',cat:'assign',color:'#0f766e',desc:'แจ้งลูกหนี้ว่ามีการรับโอนหนี้จากลิสซิ่ง',build:assignTpl},
+ plaint:{label:'คำฟ้อง (ผิดสัญญาเช่าซื้อ)',ic:'⚖️',cat:'plaint',color:'#6d28d9',desc:'ร่างคำฟ้องเรียกทรัพย์คืนและค่าเสียหาย',build:plaintTpl}
+};
+const PAPER_CSS=`*{box-sizing:border-box}body{margin:0}.paper{background:#fff;color:#1a1a1a;font-family:'Sarabun',sans-serif;max-width:720px;margin:0 auto;padding:48px 54px;font-size:15px;line-height:1.9}.paper p{margin:0 0 9px;text-align:justify}.paper .ind{text-indent:2.6em}.paper .ph-head{display:flex;gap:14px;align-items:center;border-bottom:2px solid #1b2a4a;padding-bottom:12px;margin-bottom:10px}.paper .ph-seal{width:46px;height:46px;border-radius:50%;background:#1b2a4a;color:#caa25a;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #b08537;flex-shrink:0}.paper .ph-org{font-weight:800;font-size:18px;color:#1b2a4a}.paper .ph-sub{font-size:11.5px;color:#555}.paper .ph-meta{display:flex;justify-content:space-between;margin:12px 0}.paper .ph-center{text-align:center;font-size:17px;margin:4px 0 8px}.paper .ph-court{text-align:center;margin-bottom:6px}.paper .ph-body{margin-top:8px}.paper .ph-sign{margin-top:42px;text-align:center;float:right;width:300px}.paper .ph-line{border-bottom:1px dotted #333;margin:32px 30px 6px}.paper:after{content:'';display:block;clear:both}`;
+
+/* ============ STORAGE (persist if artifact storage available) ============ */
+async function save(){ try{ if(window.storage){ await window.storage.set('niti_db',JSON.stringify(DB),true);} }catch(e){} }
+async function load(){ try{ if(window.storage){ const r=await window.storage.get('niti_db',true); if(r&&r.value){DB=JSON.parse(r.value);} } }catch(e){} }
+
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s);
+const userById=id=>USERS.find(u=>u.id===id);
+const initials=n=>n.trim().split(' ').slice(0,1)[0].slice(0,2);
+function avatar(name,color,cls='av'){return `<div class="${cls}" style="background:${color||'#1b2a4a'}">${initials(name)}</div>`;}
+function odClass(d){return d>90?'hi':d>0?'mid':'ok';}
+function stageTag(s){const x=STAGES[s];return `<span class="tag ${x.cls}"><span class="d" style="background:currentColor"></span>${x.label.replace('งาน','')}</span>`;}
+function toast(msg){const t=$('#toast');t.innerHTML='✓ '+msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+let VIEW='dashboard', SEARCH='';
+
+/* ============ LOGIN ============ */
+function renderLogin(){
+  $('#userPick').innerHTML=USERS.map(u=>`
+    <button class="user-opt" onclick="doLogin('${u.id}')">
+      ${avatar(u.name,u.color)}
+      <div><div class="nm">${u.name}</div><div class="rl">${u.roleLabel}</div></div>
+    </button>`).join('');
+}
+async function doLogin(id){
+  ME=userById(id);
+  await load();
+  $('#login').style.display='none';
+  $('#app').style.display='block';
+  renderShell(); go('dashboard');
+}
+function logout(){ME=null;$('#app').style.display='none';$('#login').style.display='flex';}
+
+/* ============ SHELL / NAV ============ */
+const NAV_DEF=[
+  {sec:'ภาพรวม'},
+  {id:'dashboard',ic:'▦',label:'หน้าหลัก'},
+  {id:'debtors',ic:'☰',label:'ทะเบียนลูกหนี้'},
+  {sec:'งานคดี'},
+  {id:'collect',ic:'☎',label:'งานทวงหนี้'},
+  {id:'enforce',ic:'⚖',label:'งานบังคับคดี'},
+  {id:'litig',ic:'§',label:'งานฟ้องคดี'},
+  {id:'calendar',ic:'📅',label:'ปฏิทินนัดความ'},
+  {sec:'จัดการ'},
+  {id:'docs',ic:'🗂',label:'คลังเอกสาร'},
+  {id:'import',ic:'⬆',label:'นำเข้าข้อมูล'},
+  {id:'users',ic:'◍',label:'ผู้ใช้งาน'}
+];
+function countBy(stage){return DB.filter(d=>d.stage===stage).length;}
+function renderShell(){
+  const allowed=ROLE_MENUS[ME.role];
+  let html='';
+  NAV_DEF.forEach(n=>{
+    if(n.sec){html+=`<div class="nav-sec">${n.sec}</div>`;return;}
+    if(!allowed.includes(n.id))return;
+    let badge='';
+    if(n.id==='collect')badge=`<span class="badge">${countBy('collect')}</span>`;
+    if(n.id==='enforce')badge=`<span class="badge">${countBy('enforce')}</span>`;
+    if(n.id==='litig')badge=`<span class="badge">${countBy('litig')}</span>`;
+    html+=`<button class="nav-item" data-v="${n.id}" onclick="go('${n.id}')"><span class="ic">${n.ic}</span>${n.label}${badge}</button>`;
+  });
+  $('#nav').innerHTML=html;
+  $('#sideUser').innerHTML=`${avatar(ME.name,ME.color)}<div class="info"><b>${ME.name}</b><span>${ME.roleLabel.split(' / ')[0]}</span></div><button class="out" title="ออกจากระบบ" onclick="logout()">⏻</button>`;
+}
+function go(v){
+  if(!ROLE_MENUS[ME.role].includes(v))v='dashboard';
+  VIEW=v;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  $('#side').classList.remove('open');
+  const titles={dashboard:['หน้าหลัก','ภาพรวมพอร์ตหนี้และงานคดี'],debtors:['ทะเบียนลูกหนี้','ฐานข้อมูลลูกหนี้ทั้งหมด'],collect:['งานทวงหนี้','ติดตามและเร่งรัดหนี้'],enforce:['งานบังคับคดี','บอกกล่าว ยึดทรัพย์ บังคับคดี'],litig:['งานฟ้องคดี','ดำเนินคดีในชั้นศาล'],calendar:['ปฏิทินนัดความ','วันนัดศาลและกำหนดการ'],docs:['คลังเอกสาร','เอกสารทุกคดีในที่เดียว'],import:['นำเข้าข้อมูล','จับคู่ฟิลด์จากไฟล์ลิสซิ่ง'],users:['ผู้ใช้งาน','สิทธิ์และบทบาทผู้ใช้']};
+  $('#crumb').innerHTML=`${titles[v][0]}<small>${titles[v][1]}</small>`;
+  ({dashboard:renderDashboard,debtors:()=>renderDebtors(),collect:()=>renderCases('collect'),enforce:()=>renderCases('enforce'),litig:()=>renderLitig(),calendar:renderCalendar,docs:renderDocsView,import:renderImport,users:renderUsers}[v])();
+}
+
+/* ============ DASHBOARD ============ */
+function renderDashboard(){
+  const totOS=DB.reduce((s,d)=>s+d.os,0);
+  const totDue=DB.reduce((s,d)=>s+d.due+d.pen,0);
+  const litigCount=countBy('litig'),enforceCount=countBy('enforce'),collectCount=countBy('collect');
+  const overdue=DB.filter(d=>d.odue>90).length;
+  const recent=DB.flatMap(d=>d.acts.map(a=>({...a,c:d}))).slice(-6).reverse();
+  const ACTIC={import:'⬆',call:'☎',note:'✎',enforce:'⚖',litig:'§',pay:'฿',assign:'◍',stage:'➜',doc:'🗂'};
+  $('#content').innerHTML=`
+  <div class="kpis">
+    <div class="kpi"><div class="lab">พอร์ตหนี้ทั้งหมด</div><div class="val">${DB.length}<small>คดี</small></div><div class="sub">ผู้ขาย: MTC · ล็อตปี 2566–2567</div></div>
+    <div class="kpi"><div class="lab">ยอดหนี้คงเหลือรวม</div><div class="val tnum">${baht(totOS)}<small>฿</small></div><div class="sub">เงินต้นคงเหลือ ${baht(DB.reduce((s,d)=>s+d.prin,0)|0)} ฿</div></div>
+    <div class="kpi"><div class="lab">ยอดค้างชำระ (เป้าเก็บ)</div><div class="val tnum" style="color:var(--danger)">${baht(totDue)}<small>฿</small></div><div class="sub">${DB.filter(d=>d.due>0).length} รายมียอดค้าง</div></div>
+    <div class="kpi"><div class="lab"><span class="dot" style="background:var(--danger)"></span>ค้างเกิน 90 วัน</div><div class="val">${overdue}<small>ราย</small></div><div class="sub">ควรพิจารณาดำเนินคดี</div></div>
+    <div class="kpi"><div class="lab">เอกสารในระบบ</div><div class="val">${allDocs().length}<small>ไฟล์</small></div><div class="sub">สัญญา · บอกกล่าว · คำฟ้อง · คำพิพากษา</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-h"><h3>ขั้นตอนการดำเนินคดี (Pipeline)</h3><span class="r">ติดตามสถานะแต่ละคดีตามลำดับงาน</span></div>
+    <div class="funnel">
+      <div class="fn"><div class="bar" style="background:var(--s-collect)"></div><div class="n">${collectCount}</div><div class="l">ทวงหนี้</div><div class="amt">${baht(DB.filter(d=>d.stage==='collect').reduce((s,d)=>s+d.os,0))} ฿</div></div>
+      <div class="fn"><div class="bar" style="background:var(--s-enforce)"></div><div class="n">${enforceCount}</div><div class="l">บังคับคดี</div><div class="amt">${baht(DB.filter(d=>d.stage==='enforce').reduce((s,d)=>s+d.os,0))} ฿</div></div>
+      <div class="fn"><div class="bar" style="background:var(--s-litig)"></div><div class="n">${litigCount}</div><div class="l">ฟ้องคดี</div><div class="amt">${baht(DB.filter(d=>d.stage==='litig').reduce((s,d)=>s+d.os,0))} ฿</div></div>
+      <div class="fn"><div class="bar" style="background:var(--s-closed)"></div><div class="n">${countBy('closed')}</div><div class="l">ปิดคดี</div><div class="amt">เสร็จสิ้น</div></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h"><h3>คดีที่ต้องดำเนินการเร่งด่วน</h3><span class="r">เรียงตามวันค้างชำระ</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>ลูกหนี้</th><th>ขั้นตอน</th><th class="num">ค้าง (วัน)</th><th class="num">ยอดคงเหลือ</th></tr></thead><tbody>
+      ${DB.slice().sort((a,b)=>b.odue-a.odue).slice(0,5).map(d=>`
+        <tr class="clk" onclick="openCase('${d.id}')">
+          <td><div class="cust">${avatar(d.name,'#'+(d.id.charCodeAt(2)*5%9)+'4677a')}<div><div class="nm">${d.name}</div><div class="sub">${d.plate} · ${d.prov}</div></div></div></td>
+          <td>${stageTag(d.stage)}</td>
+          <td class="num od ${odClass(d.odue)}">${d.odue}</td>
+          <td class="num tnum">${baht(d.os)}</td>
+        </tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>ความเคลื่อนไหวล่าสุด</h3></div>
+      <div class="timeline">
+      ${recent.map(a=>`<div class="tl"><div class="ic">${ACTIC[a.t]||'•'}</div><div class="body"><b>${a.c.name}</b><p>${a.txt}</p><div class="when">${userById(a.u)?.name||''} · ${a.w}</div></div></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="card-h"><h3>วันนัด / กำหนดการที่จะถึง</h3><span class="r" style="margin-left:auto;cursor:pointer;color:var(--brass)" onclick="go('calendar')">ดูปฏิทินทั้งหมด ›</span></div>
+    <div style="padding:4px 0">
+    ${(()=>{const up=EVENTS.filter(e=>e.date>=TODAY).sort((a,b)=>a.date<b.date?-1:1).slice(0,5);return up.length?up.map(e=>{const c=DB.find(x=>x.id===e.caseId);const v=EV_TYPES[e.type];const p=e.date.split('-');return `<div class="up-ev" onclick="evDetail('${e.id}')"><div class="up-date" style="border-color:${v.color}"><b>${+p[2]}</b><span>${THM[+p[1]]}</span></div><div class="up-body"><b>${e.title}</b><div class="sub">${c?c.name:''} · ${v.label}</div></div></div>`}).join(''):'<div class="empty" style="padding:24px"><b>ไม่มีนัดที่จะถึง</b></div>';})()}
+    </div>
+  </div>`;
+}
+
+/* ============ DEBTORS / CASES TABLE ============ */
+function rowsFiltered(list){
+  if(!SEARCH)return list;
+  const q=SEARCH.toLowerCase();
+  return list.filter(d=>[d.name,d.ct,d.plate,d.idc,d.prov,d.brand,d.model].join(' ').toLowerCase().includes(q));
+}
+function debtorTable(list){
+  if(!list.length)return `<div class="empty"><div class="ic">☰</div><b>ไม่พบข้อมูล</b>ลองปรับคำค้นหาหรือตัวกรอง</div>`;
+  return `<div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ลูกหนี้</th><th>เลขสัญญา</th><th>หลักประกัน</th><th>ขั้นตอน</th><th>ผู้รับผิดชอบ</th><th class="num">ค้าง(วัน)</th><th class="num">ยอดค้าง</th><th class="num">คงเหลือ</th></tr></thead>
+    <tbody>${list.map(d=>{const a=userById(d.assignee);return `
+      <tr class="clk" onclick="openCase('${d.id}')">
+        <td><div class="cust">${avatar(d.name,'#3'+d.id.slice(-1)+'5577')}<div><div class="nm">${d.name}</div><div class="sub">${d.amp} · ${d.prov}</div></div></div></td>
+        <td class="tnum">${d.ct}<div class="sub" style="font-size:11.5px;color:var(--muted)">${d.cid}</div></td>
+        <td>${d.brand} ${d.model}<div class="sub" style="font-size:11.5px;color:var(--muted)">${d.plate}</div></td>
+        <td>${stageTag(d.stage)}</td>
+        <td>${a?`<div class="cust">${avatar(a.name,a.color,'av')}<div class="nm" style="font-size:13px">${a.name.split(' ')[0]}</div></div>`:'<span class="tag t-grey">ยังไม่มอบหมาย</span>'}</td>
+        <td class="num od ${odClass(d.odue)}">${d.odue}</td>
+        <td class="num tnum">${d.due?baht(d.due+d.pen):'—'}</td>
+        <td class="num tnum">${baht(d.os)}</td>
+      </tr>`}).join('')}</tbody></table></div></div>`;
+}
+let DEBT_FILTER='all';
+function renderDebtors(){
+  const counts={all:DB.length,collect:countBy('collect'),enforce:countBy('enforce'),litig:countBy('litig')};
+  let list=DB.slice();
+  if(DEBT_FILTER!=='all')list=list.filter(d=>d.stage===DEBT_FILTER);
+  list=rowsFiltered(list);
+  const chip=(k,l)=>`<button class="chip ${DEBT_FILTER===k?'on':''}" onclick="DEBT_FILTER='${k}';renderDebtors()">${l}<span class="c">${counts[k]??''}</span></button>`;
+  $('#content').innerHTML=`
+    <div class="filters">
+      ${chip('all','ทั้งหมด')}${chip('collect','ทวงหนี้')}${chip('enforce','บังคับคดี')}${chip('litig','ฟ้องคดี')}
+      <div class="spacer"></div>
+      ${ME.role==='admin'||ME.role==='staff'?'<button class="btn btn-gho btn-sm" onclick="go(\'import\')">⬆ นำเข้าข้อมูล</button>':''}
+      <button class="btn btn-gho btn-sm" onclick="toast('ส่งออกรายงาน (ตัวอย่าง)')">⬇ ส่งออก Excel</button>
+    </div>
+    ${debtorTable(list)}`;
+}
+
+/* ============ CASE WORK VIEWS (collect / enforce) ============ */
+function renderCases(stage){
+  let list=DB.filter(d=>d.stage===stage);
+  // collectors see only their own assignments first, but can view all
+  list=rowsFiltered(list);
+  const x=STAGES[stage];
+  const desc={collect:'รายการที่อยู่ในขั้นทวงถาม/เร่งรัด — บันทึกผลการติดต่อและนัดชำระ',enforce:'รายการที่ผ่านการทวงถามแล้ว — ออกหนังสือบอกกล่าว ยึดทรัพย์ และเตรียมฟ้อง'};
+  $('#content').innerHTML=`
+    <div class="note"><span class="ic">${stage==='collect'?'☎':'⚖'}</span><div>${desc[stage]}</div></div>
+    ${list.length?debtorTable(list):`<div class="card"><div class="empty"><div class="ic">${stage==='collect'?'☎':'⚖'}</div><b>ยังไม่มีคดีในขั้นตอนนี้</b>คดีจะปรากฏที่นี่เมื่อถูกย้ายมายังขั้น ${x.label.replace('งาน','')}</div></div>`}`;
+}
+
+/* ============ LITIGATION (card view w/ court info) ============ */
+function renderLitig(){
+  let list=rowsFiltered(DB.filter(d=>d.stage==='litig'));
+  if(!list.length){$('#content').innerHTML=`<div class="card"><div class="empty"><div class="ic">§</div><b>ยังไม่มีคดีฟ้อง</b>คดีจะปรากฏเมื่อยื่นฟ้องต่อศาล</div></div>`;return;}
+  $('#content').innerHTML=`
+    <div class="note"><span class="ic">§</span><div>คดีที่ยื่นฟ้องต่อศาลแล้ว — ติดตามหมายเลขคดี วันนัดพิจารณา และผลคำพิพากษา</div></div>
+    <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ลูกหนี้ / จำเลย</th><th>ศาล</th><th>เลขคดี</th><th>สถานะคดี</th><th>วันนัด</th><th>ทนายผู้รับผิดชอบ</th><th class="num">ทุนทรัพย์</th></tr></thead>
+    <tbody>${list.map(d=>{const a=userById(d.assignee);return `
+      <tr class="clk" onclick="openCase('${d.id}')">
+        <td><div class="cust">${avatar(d.name,'#6d28d9')}<div><div class="nm">${d.name}</div><div class="sub">${d.plate}</div></div></div></td>
+        <td>${d.court||'—'}</td><td class="tnum">${d.caseNo||'—'}</td>
+        <td><span class="tag t-litig"><span class="d" style="background:currentColor"></span>${d.status}</span></td>
+        <td class="tnum">${thaiDate(d.hearing)}</td>
+        <td>${a?a.name:'—'}</td>
+        <td class="num tnum">${baht(d.os)}</td>
+      </tr>`}).join('')}</tbody></table></div></div>`;
+}
+
+/* ============ CASE DRAWER (tabbed) ============ */
+let CURRENT=null, ACTIVE_TAB='detail', LAST_CASE=null, UPLOAD_CAT='contract';
+const ACTIC={import:'⬆',call:'☎',note:'✎',enforce:'⚖',litig:'§',pay:'฿',assign:'◍',stage:'➜',doc:'🗂'};
+function canEditCase(d){return ME.role==='admin'||ROLE_MENUS[ME.role].includes(d.stage==='litig'?'litig':d.stage==='enforce'?'enforce':'collect');}
+function canDocCase(){return ME.role==='admin'||ME.role==='staff'||ME.role==='lawyer'||ME.role==='collector';}
+
+function openCase(id){
+  CURRENT=DB.find(d=>d.id===id); if(!CURRENT)return;
+  if(id!==LAST_CASE){ACTIVE_TAB='detail';LAST_CASE=id;}
+  const d=CURRENT, a=userById(d.assignee);
+  const stepNow=STAGES[d.stage].step;
+  const canEdit=canEditCase(d);
+  const stageOpts=Object.keys(STAGES).map(s=>`<option value="${s}" ${s===d.stage?'selected':''}>ย้ายไป: ${STAGES[s].label}</option>`).join('');
+  const nDoc=docCount(d.id);
+
+  const detailPane=`
+    <div class="pane" id="pane-detail">
+      <div class="sec"><div class="sec-h">สถานะงาน</div><div class="kv">
+        <div class="row"><div class="k">ขั้นตอนปัจจุบัน</div><div class="v">${STAGES[d.stage].label}</div></div>
+        <div class="row"><div class="k">สถานะย่อย</div><div class="v">${d.status}</div></div>
+        <div class="row"><div class="k">ผู้รับผิดชอบ</div><div class="v">${a?a.name:'ยังไม่มอบหมาย'}</div></div>
+        <div class="row"><div class="k">วันค้างชำระ</div><div class="v od ${odClass(d.odue)}">${d.odue} วัน</div></div>
+        ${d.caseNo?`<div class="row"><div class="k">เลขคดี</div><div class="v">${d.caseNo}</div></div><div class="row"><div class="k">ศาล</div><div class="v">${d.court}</div></div>`:''}
+      </div></div>
+      <div class="sec"><div class="sec-h">ยอดหนี้</div><div class="kv">
+        <div class="row"><div class="k">วงเงินกู้ (ลูกหนี้)</div><div class="v tnum">${baht(d.loan)} ฿</div></div>
+        <div class="row"><div class="k">ยอดคงเหลือ (OS)</div><div class="v tnum">${baht(d.os)} ฿</div></div>
+        <div class="row"><div class="k">เงินต้นคงเหลือ</div><div class="v tnum">${baht(d.prin)} ฿</div></div>
+        <div class="row"><div class="k">ยอดค้างชำระ</div><div class="v tnum" style="color:var(--danger)">${baht(d.due)} ฿</div></div>
+        <div class="row"><div class="k">ค่าปรับ</div><div class="v tnum">${baht(d.pen)} ฿</div></div>
+        <div class="row"><div class="k">เป้าเก็บ</div><div class="v tnum">${baht(d.target)} ฿</div></div>
+      </div></div>
+      <div class="sec"><div class="sec-h">ข้อมูลลูกหนี้</div><div class="kv">
+        <div class="row full"><div class="k">ที่อยู่</div><div class="v">${d.addr} อ.${d.amp} จ.${d.prov}</div></div>
+        <div class="row"><div class="k">โทรศัพท์</div><div class="v tnum">${d.phone}</div></div>
+        <div class="row"><div class="k">อาชีพ</div><div class="v">${d.job}</div></div>
+        <div class="row"><div class="k">ปีเกิด (พ.ศ.)</div><div class="v">${d.byear}</div></div>
+        <div class="row"><div class="k">เลขบัตรประชาชน</div><div class="v tnum">${d.idc}</div></div>
+      </div></div>
+      <div class="sec"><div class="sec-h">หลักประกัน (รถยนต์)</div><div class="kv">
+        <div class="row"><div class="k">ยี่ห้อ / รุ่น</div><div class="v">${d.brand} ${d.model}</div></div>
+        <div class="row"><div class="k">ทะเบียน</div><div class="v">${d.plate}</div></div>
+        <div class="row"><div class="k">เลขตัวถัง</div><div class="v tnum" style="font-size:12.5px">${d.chassis}</div></div>
+        <div class="row"><div class="k">เลขเครื่อง</div><div class="v tnum" style="font-size:12.5px">${d.engine}</div></div>
+      </div></div>
+      <div class="sec"><div class="sec-h">ที่มา</div><div class="kv">
+        <div class="row"><div class="k">ผู้ขายหนี้</div><div class="v">${d.seller}</div></div>
+        <div class="row"><div class="k">ล็อต</div><div class="v">${d.lot}</div></div>
+        <div class="row"><div class="k">วันรับโอน</div><div class="v">${thaiDate(d.transfer)}</div></div>
+        <div class="row"><div class="k">ชำระล่าสุด</div><div class="v">${thaiDate(d.lastpay)}</div></div>
+      </div></div>
+      <div class="sec"><div class="sec-h">วันนัด / กำหนดการ</div><div style="padding:9px 14px">
+        ${evByCase(d.id).length?evByCase(d.id).map(e=>{const v=EV_TYPES[e.type];return `<div class="ev-mini" onclick="evDetail('${e.id}')"><span class="d" style="background:${v.color}"></span><div><b>${e.title}</b><div class="sub">${fmtISOThai(e.date)} · ${v.label}</div></div></div>`}).join(''):'<div style="color:var(--muted);font-size:13px">ยังไม่มีวันนัด</div>'}
+        ${canEdit?`<button class="btn btn-gho btn-sm" style="margin-top:10px" onclick="openEventForm('${d.id}')">+ เพิ่มวันนัด</button>`:''}
+      </div></div>
+    </div>`;
+
+  const logPane=`
+    <div class="pane" id="pane-log">
+      <div class="sec"><div class="sec-h">บันทึกการดำเนินงาน</div>
+        <div class="timeline">
+          ${d.acts.slice().reverse().map(x=>`<div class="tl"><div class="ic">${ACTIC[x.t]||'•'}</div><div class="body"><p>${x.txt}</p><div class="when">${userById(x.u)?.name||''} · ${x.w}</div></div></div>`).join('')}
+        </div>
+        ${canEdit?`<div class="addlog">
+          <textarea id="logTxt" placeholder="บันทึกผลการดำเนินงาน เช่น โทรติดตาม / นัดชำระ / ส่งหนังสือ..."></textarea>
+          <div class="rowf">
+            <select id="logType"><option value="call">☎ ติดต่อ/โทร</option><option value="note">✎ บันทึก</option><option value="pay">฿ รับชำระ</option><option value="enforce">⚖ บอกกล่าว/บังคับ</option><option value="litig">§ ดำเนินคดี</option></select>
+            <button class="btn btn-pri btn-sm" onclick="addLog()">บันทึก</button>
+          </div></div>`:''}
+      </div>
+    </div>`;
+
+  $('#drawer').innerHTML=`
+    <div class="dr-head">
+      ${avatar(d.name,'#b08537','av')}
+      <div><h2>${d.name}</h2><div class="meta">สัญญา ${d.ct} · ${d.cid} · ${d.idc}</div></div>
+      <button class="x" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="dr-steps"><div class="stepper">
+      ${STEP_LABELS.map((l,i)=>`<div class="stp ${i<stepNow?'done':''} ${i===stepNow?'cur':''}"><div class="c">${i<stepNow?'✓':i+1}</div><div class="t">${l}</div></div>`).join('')}
+    </div></div>
+    <div class="dr-tabs">
+      <button class="dr-tab" data-tab="detail" onclick="switchTab('detail')">รายละเอียด</button>
+      <button class="dr-tab" data-tab="docs" onclick="switchTab('docs')">เอกสาร<span class="ct">${nDoc}</span></button>
+      <button class="dr-tab" data-tab="log" onclick="switchTab('log')">บันทึกงาน<span class="ct">${d.acts.length}</span></button>
+    </div>
+    <div class="dr-body">
+      ${detailPane}
+      <div class="pane" id="pane-docs">${renderDocPane(d)}</div>
+      ${logPane}
+    </div>
+    ${canEdit?`<div class="dr-foot">
+      <select onchange="reassign(this.value)"><option value="">— มอบหมายผู้รับผิดชอบ —</option>${USERS.map(u=>`<option value="${u.id}" ${u.id===d.assignee?'selected':''}>${u.name} (${u.roleLabel.split(' / ')[0]})</option>`).join('')}</select>
+      <select onchange="changeStage(this.value)"><option value="">ย้ายขั้นตอน...</option>${stageOpts}</select>
+    </div>`:''}`;
+  switchTab(ACTIVE_TAB);
+  $('#scrim').classList.add('show'); $('#drawer').classList.add('show');
+}
+function switchTab(tab){
+  ACTIVE_TAB=tab;
+  document.querySelectorAll('.dr-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+tab));
+}
+
+/* ---- document pane (inside case drawer) ---- */
+function renderDocPane(d){
+  const docs=DOCS[d.id]||[];
+  const canDoc=canDocCase();
+  const genbar=canDoc?`<div class="genbar"><div><b>✨ สร้างเอกสารอัตโนมัติ</b><div class="sub">กรอกข้อมูลคดีลงในหนังสือบอกกล่าว · โอนสิทธิ · คำฟ้อง</div></div><button class="btn btn-pri btn-sm" onclick="openGenPicker()">สร้างเอกสาร</button></div>`:'';
+  let up='';
+  if(canDoc){
+    up=`<div class="sec" style="padding:14px">
+      <div class="catpick-lab">เลือกประเภทเอกสารก่อนอัปโหลด</div>
+      <div class="catpick">${CAT_ORDER.map(c=>`<button class="${c===UPLOAD_CAT?'on':''}" onclick="setUploadCat('${c}')">${DOC_CATS[c].ic} ${DOC_CATS[c].label}</button>`).join('')}</div>
+      <div class="drop" onclick="document.getElementById('fileInput').click()"
+        ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')"
+        ondrop="event.preventDefault();this.classList.remove('drag');handleFiles(event.dataTransfer.files)">
+        <div class="ic">⬆</div><b>ลากไฟล์มาวาง หรือคลิกเพื่อเลือก</b>
+        <small>รองรับ PDF, รูปภาพ, Word — จัดเก็บเป็นประเภท "${DOC_CATS[UPLOAD_CAT].label}"</small>
+        <input type="file" id="fileInput" multiple style="display:none" onchange="handleFiles(this.files)">
+      </div>
+    </div>`;
+  }
+  let list;
+  if(!docs.length){
+    list=`<div class="empty" style="padding:34px 20px"><div class="ic">🗂</div><b>ยังไม่มีเอกสาร</b>อัปโหลดสัญญา หนังสือบอกกล่าว คำฟ้อง ฯลฯ ที่เกี่ยวกับคดีนี้</div>`;
+  }else{
+    list='';
+    CAT_ORDER.forEach(c=>{
+      const g=docs.filter(x=>x.cat===c); if(!g.length)return;
+      list+=`<div class="docgroup">${DOC_CATS[c].ic} ${DOC_CATS[c].label} (${g.length})</div>`;
+      list+=g.map(doc=>docRow(d.id,doc,canDoc)).join('');
+    });
+  }
+  return genbar+up+`<div style="padding:4px 0 8px">${list}</div>`;
+}
+function docRow(cid,doc,canDoc){
+  const c=DOC_CATS[doc.cat];const u=userById(doc.by);
+  return `<div class="doc">
+    <div class="thumb" style="background:${c.color}">${c.ic}</div>
+    <div class="meta">
+      <b onclick="previewDoc('${cid}','${doc.id}')" title="${doc.name}">${doc.name}</b>
+      <div class="sub">${u?u.name:''} · ${doc.when} · ${fmtSize(doc.size)}${doc.seeded?' · <span style="color:var(--brass)">ตัวอย่าง</span>':''}</div>
+    </div>
+    <div class="acts">
+      <button title="ดูเอกสาร" onclick="previewDoc('${cid}','${doc.id}')">👁</button>
+      <button title="ดาวน์โหลด" onclick="downloadDoc('${cid}','${doc.id}')">⬇</button>
+      ${canDoc?`<button title="ลบ" onclick="deleteDoc('${cid}','${doc.id}')">🗑</button>`:''}
+    </div>
+  </div>`;
+}
+function setUploadCat(c){UPLOAD_CAT=c;document.getElementById('pane-docs').innerHTML=renderDocPane(CURRENT);}
+function handleFiles(files){
+  if(!files||!files.length)return;
+  [...files].forEach(f=>{
+    DOCS[CURRENT.id].push({id:'D'+(DOC_SEQ++),cat:UPLOAD_CAT,name:f.name,size:f.size,by:ME.id,when:nowTh(),url:URL.createObjectURL(f),mime:f.type||'',seeded:false});
+  });
+  CURRENT.acts.push({t:'doc',u:ME.id,w:nowTh(),txt:`อัปโหลดเอกสาร "${DOC_CATS[UPLOAD_CAT].label}" จำนวน ${files.length} ไฟล์`});
+  save(); ACTIVE_TAB='docs'; openCase(CURRENT.id); toast('อัปโหลดเอกสารแล้ว');
+}
+function deleteDoc(cid,docId){
+  DOCS[cid]=DOCS[cid].filter(x=>x.id!==docId);
+  ACTIVE_TAB='docs'; openCase(cid); toast('ลบเอกสารแล้ว');
+}
+function downloadDoc(cid,docId){
+  const doc=DOCS[cid].find(x=>x.id===docId);
+  if(!doc||!doc.url){toast('เอกสารตัวอย่าง — ไม่มีไฟล์จริงให้ดาวน์โหลด');return;}
+  const a=document.createElement('a');a.href=doc.url;a.download=doc.name;a.click();
+}
+function previewDoc(cid,docId){
+  const doc=DOCS[cid].find(x=>x.id===docId); if(!doc)return;
+  const c=DOC_CATS[doc.cat];
+  if(doc.gen){
+    $('#lb').innerHTML=`<div class="lb-inner">
+      <div class="lb-head"><div class="thumb" style="background:${c.color}">${c.ic}</div><b>${doc.name}</b><span class="tag t-grey">${c.label}</span>
+        <button class="x" onclick="closeLb()">✕</button></div>
+      <div class="lb-body paper-mode"><div class="paper">${doc.html}</div></div>
+      <div class="lb-foot"><div class="spacer"></div><button class="btn btn-pri btn-sm" onclick="printDoc('${cid}','${docId}')">🖨 พิมพ์ / บันทึก PDF</button></div></div>`;
+    $('#lb').classList.add('show');return;
+  }
+  let body;
+  if(doc.seeded||!doc.url){
+    body=`<div class="lb-ph"><div class="big">${c.ic}</div><b>${doc.name}</b><div>เอกสารตัวอย่างในเวอร์ชันสาธิต<br>ระบบจริงจะแสดงไฟล์ที่อัปโหลดไว้ ณ ตรงนี้</div></div>`;
+  }else if(doc.mime.startsWith('image/')){ body=`<img src="${doc.url}" alt="${doc.name}">`; }
+  else if(doc.mime==='application/pdf'){ body=`<iframe src="${doc.url}"></iframe>`; }
+  else { body=`<div class="lb-ph"><div class="big">${c.ic}</div><b>${doc.name}</b><div>ไฟล์ประเภทนี้แสดงตัวอย่างไม่ได้</div><a class="btn btn-pri" style="margin-top:14px" href="${doc.url}" download="${doc.name}">ดาวน์โหลดไฟล์</a></div>`; }
+  $('#lb').innerHTML=`<div class="lb-inner">
+    <div class="lb-head"><div class="thumb" style="background:${c.color}">${c.ic}</div><b>${doc.name}</b><span class="tag t-grey">${c.label}</span><button class="x" onclick="closeLb()">✕</button></div>
+    <div class="lb-body">${body}</div></div>`;
+  $('#lb').classList.add('show');
+}
+function closeLb(){$('#lb').classList.remove('show');$('#lb').innerHTML='';}
+
+/* ============ GLOBAL DOCUMENT LIBRARY ============ */
+let DOC_FILTER='all';
+function renderDocsView(){
+  let docs=allDocs();
+  const counts={all:docs.length};CAT_ORDER.forEach(c=>counts[c]=docs.filter(x=>x.cat===c).length);
+  if(DOC_FILTER!=='all')docs=docs.filter(x=>x.cat===DOC_FILTER);
+  if(SEARCH){const q=SEARCH.toLowerCase();docs=docs.filter(x=>(x.name+' '+(x.case?.name||'')+' '+(x.case?.ct||'')).toLowerCase().includes(q));}
+  const chip=(k,l,ic)=>`<button class="chip ${DOC_FILTER===k?'on':''}" onclick="DOC_FILTER='${k}';renderDocsView()">${ic||''} ${l}<span class="c">${counts[k]||0}</span></button>`;
+  const chips=[chip('all','ทั้งหมด','')].concat(CAT_ORDER.filter(c=>counts[c]).map(c=>chip(c,DOC_CATS[c].label,DOC_CATS[c].ic))).join('');
+  const body=docs.length?`<div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>เอกสาร</th><th>ประเภท</th><th>คดี / ลูกหนี้</th><th>ผู้อัปโหลด</th><th>วันที่</th><th></th></tr></thead>
+    <tbody>${docs.map(x=>{const c=DOC_CATS[x.cat];const u=userById(x.by);return `<tr>
+      <td><div class="cust"><div class="thumb" style="width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:${c.color}">${c.ic}</div><div class="nm" style="cursor:pointer;font-size:13.5px" onclick="previewDoc('${x.case.id}','${x.id}')">${x.name}</div></div></td>
+      <td><span class="catlbl" style="background:${c.color}22;color:${c.color}">${c.label}</span></td>
+      <td class="clk" onclick="openCase('${x.case.id}')"><div class="nm" style="font-size:13.5px">${x.case.name}</div><div class="sub" style="font-size:11.5px;color:var(--muted)">สัญญา ${x.case.ct}</div></td>
+      <td style="font-size:13px">${u?u.name:''}</td>
+      <td class="tnum" style="font-size:13px">${x.when}</td>
+      <td><button class="btn btn-gho btn-sm" onclick="previewDoc('${x.case.id}','${x.id}')">ดู</button></td>
+    </tr>`}).join('')}</tbody></table></div></div>`
+    :`<div class="card"><div class="empty"><div class="ic">🗂</div><b>ไม่พบเอกสาร</b>ลองปรับตัวกรองหรือคำค้นหา</div></div>`;
+  $('#content').innerHTML=`
+    <div class="note"><span class="ic">🗂</span><div>รวมเอกสารทุกคดีไว้ที่เดียว — กรองตามประเภท ค้นหาด้วยชื่อไฟล์/ชื่อลูกหนี้ และคลิกเพื่อดูตัวอย่างหรือเปิดแฟ้มคดี</div></div>
+    <div class="filters">${chips}</div>${body}`;
+}
+function closeDrawer(){$('#scrim').classList.remove('show');$('#drawer').classList.remove('show');CURRENT=null;}
+
+/* ============ GENERATE DOCUMENTS FROM TEMPLATES ============ */
+let GEN_KEY=null;
+function openGenPicker(){
+  const d=CURRENT;
+  $('#lb').innerHTML=`<div class="lb-inner" style="max-width:520px">
+    <div class="lb-head"><div class="thumb" style="background:var(--brass)">✨</div><b>สร้างเอกสารอัตโนมัติ</b><button class="x" onclick="closeLb()">✕</button></div>
+    <div style="padding:18px">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">เลือกแบบเอกสาร ระบบจะกรอกข้อมูลจากคดี <b>${d.name}</b> ให้อัตโนมัติ</div>
+      ${Object.entries(TEMPLATES).map(([k,t])=>`
+        <button class="tpl-card" onclick="genPreview('${k}')">
+          <div class="thumb" style="background:${t.color}">${t.ic}</div>
+          <div><b>${t.label}</b><div class="sub">${t.desc}</div></div>
+          <div class="go">›</div>
+        </button>`).join('')}
+      <div class="tpl-note">⚠ เอกสารที่สร้างเป็น <b>ร่างเบื้องต้น</b> เพื่อความสะดวก ควรให้ทนายความตรวจทานและแก้ไขก่อนใช้งานจริงทุกครั้ง</div>
+    </div></div>`;
+  $('#lb').classList.add('show');
+}
+function genPreview(key){
+  GEN_KEY=key;const t=TEMPLATES[key];const html=t.build(CURRENT);
+  $('#lb').innerHTML=`<div class="lb-inner">
+    <div class="lb-head"><div class="thumb" style="background:${t.color}">${t.ic}</div><b>${t.label}</b><span class="tag t-grey">ร่าง</span>
+      <button class="x" onclick="closeLb()">✕</button></div>
+    <div class="lb-body paper-mode"><div class="paper">${html}</div></div>
+    <div class="lb-foot">
+      <button class="btn btn-gho btn-sm" onclick="openGenPicker()">‹ เลือกแบบอื่น</button>
+      <div class="spacer"></div>
+      <button class="btn btn-gho btn-sm" onclick="printGen()">🖨 พิมพ์ / บันทึก PDF</button>
+      <button class="btn btn-pri btn-sm" onclick="saveGen()">บันทึกเข้าคลังเอกสาร</button>
+    </div></div>`;
+  $('#lb').classList.add('show');
+}
+function curGenHTML(){return TEMPLATES[GEN_KEY].build(CURRENT);}
+function saveGen(){
+  const t=TEMPLATES[GEN_KEY];
+  DOCS[CURRENT.id].push({id:'D'+(DOC_SEQ++),cat:t.cat,name:`${t.label}_${CURRENT.ct}.pdf`,size:'—',by:ME.id,when:nowTh(),url:null,mime:'text/html',gen:true,html:curGenHTML()});
+  CURRENT.acts.push({t:'doc',u:ME.id,w:nowTh(),txt:`สร้างเอกสารอัตโนมัติ "${t.label}" และบันทึกเข้าคลัง`});
+  save();closeLb();ACTIVE_TAB='docs';openCase(CURRENT.id);toast('สร้างและบันทึกเอกสารแล้ว');
+}
+function printGen(){printHTML(curGenHTML());}
+function printDoc(cid,docId){const doc=DOCS[cid].find(x=>x.id===docId);if(doc&&doc.html)printHTML(doc.html);}
+function printHTML(html){
+  let fr=document.getElementById('printFrame');
+  if(!fr){fr=document.createElement('iframe');fr.id='printFrame';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);}
+  const doc=fr.contentDocument||fr.contentWindow.document;
+  doc.open();
+  doc.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${PAPER_CSS}@page{margin:18mm}</style></head><body><div class="paper">${html}</div></body></html>`);
+  doc.close();
+  setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){toast('ไม่สามารถสั่งพิมพ์ได้ในสภาพแวดล้อมนี้');}},600);
+}
+
+/* ============ CALENDAR ============ */
+function ensureCal(){
+  if(CAL)return;
+  const up=EVENTS.map(e=>e.date).filter(x=>x>=TODAY).sort();
+  const b=isoToParts(up.length?up[0]:TODAY);CAL={y:b.y,m:b.m};
+}
+function calNav(delta){ensureCal();let m=CAL.m+delta,y=CAL.y;if(m<1){m=12;y--}if(m>12){m=1;y++}CAL={y,m};renderCalendar();}
+function calToday(){const t=isoToParts(TODAY);CAL={y:t.y,m:t.m};renderCalendar();}
+function renderCalendar(){
+  ensureCal();const {y,m}=CAL;
+  const startWd=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate(), prevDays=new Date(y,m-1,0).getDate();
+  const evMap={};EVENTS.forEach(e=>{(evMap[e.date]=evMap[e.date]||[]).push(e);});
+  let cells='';
+  for(let i=0;i<startWd;i++)cells+=`<div class="cal-cell out"><div class="cal-day">${prevDays-startWd+1+i}</div></div>`;
+  for(let d=1;d<=days;d++){
+    const iso=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evs=evMap[iso]||[], isT=iso===TODAY;
+    cells+=`<div class="cal-cell ${isT?'today':''}"><div class="cal-day ${isT?'t':''}">${d}</div>${evs.map(e=>`<button class="cal-ev" style="background:${EV_TYPES[e.type].color}" onclick="evDetail('${e.id}')" title="${e.title}">${e.title}</button>`).join('')}</div>`;
+  }
+  const trail=(7-(startWd+days)%7)%7;
+  for(let i=1;i<=trail;i++)cells+=`<div class="cal-cell out"><div class="cal-day">${i}</div></div>`;
+  const upcoming=EVENTS.filter(e=>e.date>=TODAY).sort((a,b)=>a.date<b.date?-1:1).slice(0,8);
+  const wd=['อา','จ','อ','พ','พฤ','ศ','ส'];
+  $('#content').innerHTML=`
+    <div class="note"><span class="ic">📅</span><div>ปฏิทินรวมวันนัดศาล นัดไกล่เกลี่ย วันฟังคำพิพากษา และกำหนดการสำคัญของทุกคดี — คลิกที่นัดเพื่อดูรายละเอียดหรือเปิดแฟ้มคดี</div></div>
+    <div class="cal-top">
+      <div class="cal-title">${THM[m]} ${y+543}</div>
+      <button class="btn btn-gho btn-sm" onclick="calNav(-1)">‹</button>
+      <button class="btn btn-gho btn-sm" onclick="calToday()">วันนี้</button>
+      <button class="btn btn-gho btn-sm" onclick="calNav(1)">›</button>
+      <div class="spacer"></div>
+      <button class="btn btn-pri btn-sm" onclick="openEventForm('')">+ เพิ่มวันนัด</button>
+    </div>
+    <div class="cal-layout">
+      <div class="card" style="padding:14px">
+        <div class="cal">${wd.map(w=>`<div class="cal-wd">${w}</div>`).join('')}${cells}</div>
+        <div class="cal-legend">${Object.values(EV_TYPES).map(v=>`<span class="leg"><span class="d" style="background:${v.color}"></span>${v.label}</span>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>นัดที่จะถึง</h3></div>
+        <div style="padding:4px 0">
+        ${upcoming.length?upcoming.map(e=>{const c=DB.find(x=>x.id===e.caseId);const v=EV_TYPES[e.type];const p=e.date.split('-');return `
+          <div class="up-ev" onclick="evDetail('${e.id}')">
+            <div class="up-date" style="border-color:${v.color}"><b>${+p[2]}</b><span>${THM[+p[1]]}</span></div>
+            <div class="up-body"><b>${e.title}</b><div class="sub">${c?c.name:''} · ${v.label}</div></div>
+          </div>`}).join(''):`<div class="empty" style="padding:34px"><div class="ic">📅</div><b>ไม่มีนัดที่จะถึง</b></div>`}
+        </div>
+      </div>
+    </div>`;
+}
+function evDetail(id){
+  const e=EVENTS.find(x=>x.id===id);if(!e)return;const c=DB.find(x=>x.id===e.caseId);const v=EV_TYPES[e.type];
+  $('#lb').innerHTML=`<div class="lb-inner" style="max-width:440px">
+    <div class="lb-head"><div class="thumb" style="background:${v.color}">📅</div><b>${v.label}</b><button class="x" onclick="closeLb()">✕</button></div>
+    <div style="padding:18px">
+      <div style="font-size:16px;font-weight:700;margin-bottom:10px">${e.title}</div>
+      <div class="sec" style="margin:0"><div class="kv">
+        <div class="row"><div class="k">วันที่</div><div class="v">${fmtISOThai(e.date)}</div></div>
+        <div class="row"><div class="k">บันทึกโดย</div><div class="v">${userById(e.by)?.name||'—'}</div></div>
+        <div class="row full"><div class="k">คดี / ลูกหนี้</div><div class="v">${c?c.name+' · สัญญา '+c.ct:'—'}${c&&c.court?'<br>'+c.court+(c.caseNo?' '+c.caseNo:''):''}</div></div>
+      </div></div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        ${c?`<button class="btn btn-pri btn-sm" onclick="closeLb();openCase('${c.id}')">เปิดแฟ้มคดี</button>`:''}
+        <button class="btn btn-gho btn-sm" onclick="delEvent('${id}')">🗑 ลบนัด</button>
+      </div>
+    </div></div>`;
+  $('#lb').classList.add('show');
+}
+function openEventForm(pref){
+  $('#lb').innerHTML=`<div class="lb-inner" style="max-width:470px">
+    <div class="lb-head"><div class="thumb" style="background:var(--brass)">📅</div><b>เพิ่มวันนัด / กำหนดการ</b><button class="x" onclick="closeLb()">✕</button></div>
+    <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+      <div><div class="fld-l">คดี / ลูกหนี้</div><select id="evCase">${DB.map(d=>`<option value="${d.id}" ${d.id===pref?'selected':''}>${d.name} (สัญญา ${d.ct})</option>`).join('')}</select></div>
+      <div><div class="fld-l">ประเภทนัด</div><select id="evType">${Object.entries(EV_TYPES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></div>
+      <div><div class="fld-l">วันที่</div><input type="date" id="evDate" value="${TODAY}"></div>
+      <div><div class="fld-l">รายละเอียด</div><input type="text" id="evTitle" placeholder="เช่น นัดสืบพยานโจทก์ เวลา 09.00 น."></div>
+      <button class="btn btn-pri" onclick="saveEvent()">บันทึกวันนัด</button>
+    </div></div>`;
+  $('#lb').classList.add('show');
+}
+function saveEvent(){
+  const caseId=$('#evCase').value,type=$('#evType').value,date=$('#evDate').value,title=$('#evTitle').value.trim();
+  if(!title||!date){toast('กรุณากรอกวันที่และรายละเอียด');return;}
+  EVENTS.push({id:'E'+(EV_SEQ++),caseId,type,date,title,by:ME.id});
+  const c=DB.find(x=>x.id===caseId);if(c){c.acts.push({t:'stage',u:ME.id,w:nowTh(),txt:`เพิ่มวันนัด: ${EV_TYPES[type].label} (${fmtISOThai(date)}) — ${title}`});save();}
+  const p=isoToParts(date);CAL={y:p.y,m:p.m};
+  closeLb();
+  if(CURRENT){openCase(CURRENT.id);}else if(VIEW==='calendar'){renderCalendar();}else{renderShell();}
+  toast('บันทึกวันนัดแล้ว');
+}
+function delEvent(id){
+  EVENTS=EVENTS.filter(e=>e.id!==id);closeLb();
+  if(CURRENT)openCase(CURRENT.id);else renderCalendar();
+  toast('ลบวันนัดแล้ว');
+}
+function nowTh(){const d=new Date();return `${d.getDate()} ${THM[d.getMonth()+1]} ${d.getFullYear()+543}`;}
+function addLog(){
+  const txt=$('#logTxt').value.trim(); if(!txt){return;}
+  const type=$('#logType').value;
+  CURRENT.acts.push({t:type,u:ME.id,w:nowTh(),txt});
+  save(); ACTIVE_TAB='log'; openCase(CURRENT.id); toast('บันทึกการดำเนินงานแล้ว');
+}
+function reassign(uid){
+  if(!uid)return; CURRENT.assignee=uid;
+  CURRENT.acts.push({t:'assign',u:ME.id,w:nowTh(),txt:'มอบหมายงานให้ '+userById(uid).name});
+  save(); openCase(CURRENT.id); renderShell(); toast('มอบหมายงานแล้ว');
+}
+function changeStage(s){
+  if(!s||s===CURRENT.stage)return;
+  CURRENT.stage=s; CURRENT.status=({collect:'กำลังติดตาม',enforce:'รอออกหนังสือบอกกล่าว',litig:'เตรียมยื่นฟ้อง',closed:'ปิดคดีเรียบร้อย'})[s];
+  CURRENT.acts.push({t:'stage',u:ME.id,w:nowTh(),txt:'เปลี่ยนขั้นตอนเป็น '+STAGES[s].label});
+  save(); openCase(CURRENT.id); renderShell(); toast('เปลี่ยนขั้นตอนแล้ว');
+}
+
+/* ============ IMPORT (field mapping) ============ */
+const MAPPING=[
+ ['ขายให้ / สถาบันการเงิน','FINANCIAL_INSTITUTION','ระบุเป็น MTC'],
+ ['สัญญา','CONTRACT_NUMBER',''],['ชื่อ-สกุล','CONTRACT_NAME',''],['เลขบัตร','ID_NUMBER',''],
+ ['วันโอน','PURCHASED_DATE','แปลง พ.ศ.'],['ลูกหนี้','LOAN_AMOUNT',''],['คงเหลือ','OS_BALANCE',''],
+ ['เงินต้นคงเหลือ','PRINCIPAL',''],['ยอดค้าง','AMOUNT_DUE',''],['ค่าปรับ','OTHER_FEES',''],
+ ['วันที่จ่ายล่าสุด','LAST_PAYMENT_DATE','แปลง พ.ศ.'],['ที่อยู่','ADDRESS_HOME',''],['อำเภอ','DISTRICT_HOME',''],
+ ['จังหวัด','PROVINCE_HOME',''],['เบอร์โทรฯ','MOBILE_HOME',''],['อาชีพ','OCCUPATION_DESCRIPTION',''],
+ ['ปี พศ เกิดลูกค้า','BIRTH_DATE / AGE','คำนวณอายุ'],['สาขา','OA',''],['สินค้า','PRODUCT_NAME',''],
+ ['ยี่ห้อ/รุ่น/ทะเบียน','PRODUCT_DESCRIPTION (หลักประกัน)','รวมเป็นรายละเอียดรถ'],['ชื่อผู้ค้ำ','(ตาราง ผู้ค้ำประกัน)','แยกตาราง']
+];
+function renderImport(){
+  $('#content').innerHTML=`
+    <div class="note"><span class="ic">ⓘ</span><div>ไฟล์จากลิสซิ่ง (เช่น MTC) มีคอลัมน์ 100–188 คอลัมน์ในรูปแบบต่างกัน ระบบจะ <b>จับคู่ฟิลด์อัตโนมัติ</b> เข้าสคีมามาตรฐาน 76 ฟิลด์ของสำนักงาน ท่านตรวจสอบการจับคู่ก่อนยืนยันนำเข้าได้</div></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h3>ขั้นตอนนำเข้า</h3></div>
+        <div style="padding:20px">
+          <div style="border:2px dashed var(--line2);border-radius:12px;padding:34px;text-align:center;background:var(--surface2)">
+            <div style="font-size:30px;opacity:.4">⬆</div>
+            <b style="display:block;margin-top:8px;color:var(--ink)">ลากไฟล์ Excel มาวางที่นี่</b>
+            <div style="color:var(--muted);font-size:13px;margin-top:3px">รองรับ .xlsx ที่ได้รับจากบริษัทลิสซิ่ง</div>
+            <button class="btn btn-pri" style="margin-top:14px" onclick="simImport()">เลือกไฟล์ตัวอย่าง MTC</button>
+          </div>
+          <div style="margin-top:16px;font-size:13px;color:var(--muted);line-height:1.9">
+            <div>① เลือกไฟล์ → ② ตรวจการจับคู่ฟิลด์ → ③ ตรวจซ้ำ (สัญญา/เลขบัตร) → ④ ยืนยันนำเข้า</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>ตารางจับคู่ฟิลด์</h3><span class="r">MTC → มาตรฐาน</span></div>
+        <div style="max-height:420px;overflow-y:auto">
+          ${MAPPING.map(m=>`<div class="map-row"><div class="map-src">${m[0]}${m[2]?`<small>${m[2]}</small>`:''}</div><div class="map-arr">→</div><div class="map-dst">${m[1]}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+function simImport(){toast('ไฟล์ตัวอย่างถูกนำเข้าแล้ว — 6 รายการ (สาธิต)');}
+
+/* ============ USERS ============ */
+function renderUsers(){
+  const PERM={admin:'ทุกเมนู + นำเข้า + จัดการผู้ใช้',lawyer:'ลูกหนี้ · บังคับคดี · ฟ้องคดี',collector:'ลูกหนี้ · ทวงหนี้',staff:'ลูกหนี้ · นำเข้าข้อมูล'};
+  $('#content').innerHTML=`
+    <div class="note"><span class="ic">◍</span><div>ระบบรองรับผู้ใช้หลายคนโดยกำหนด <b>บทบาท (Role)</b> เพื่อจำกัดเมนูและสิทธิ์ — งานแต่ละคดีมอบหมายให้เจ้าหน้าที่ได้รายบุคคล</div></div>
+    <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ผู้ใช้</th><th>บทบาท</th><th>สิทธิ์การเข้าถึง</th><th class="num">คดีที่รับผิดชอบ</th></tr></thead>
+    <tbody>${USERS.map(u=>`<tr>
+      <td><div class="cust">${avatar(u.name,u.color)}<div class="nm">${u.name}${u.id===ME.id?' <span class="tag t-grey" style="font-size:11px">คุณ</span>':''}</div></div></td>
+      <td><span class="tag t-grey">${u.roleLabel.split(' / ')[0]}</span></td>
+      <td style="color:var(--muted);font-size:13px">${PERM[u.role]}</td>
+      <td class="num">${DB.filter(d=>d.assignee===u.id).length}</td>
+    </tr>`).join('')}</tbody></table></div></div>
+    ${ME.role==='admin'?'<div style="margin-top:14px"><button class="btn btn-pri" onclick="toast(\'เพิ่มผู้ใช้ (ตัวอย่าง)\')">+ เพิ่มผู้ใช้งาน</button></div>':''}`;
+}
+
+/* ============ SEARCH ============ */
+function onSearch(v){SEARCH=v;if(['debtors','collect','enforce','litig','docs'].includes(VIEW))go(VIEW);}
+
+renderLogin();
+</script>
+</body>
+</html>
